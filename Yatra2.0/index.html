@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tripzo — Premium AI Travel Discovery</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #060913;
+    --bg-surface: rgba(13, 20, 38, 0.45);
+    --bg-surface-hover: rgba(20, 30, 58, 0.65);
+    --bg-surface-solid: #0d1426;
+    
+    --primary: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.35);
+    --accent-purple: #8b5cf6;
+    --accent-cyan: #06b6d4;
+    
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --border-glass-active: rgba(59, 130, 246, 0.4);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    
+    --shadow-premium: 0 10px 40px -10px rgba(0, 0, 0, 0.7);
+    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
+    
+    --font-display: 'Outfit', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* AMBIENT BACKGROUND LIGHTS */
+  .ambient-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .ambient-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .glow-1 {
+    background: radial-gradient(circle, var(--accent-purple), transparent 70%);
+    top: -200px;
+    left: -200px;
+    animation: drift-1 25s infinite alternate ease-in-out;
+  }
+
+  .glow-2 {
+    background: radial-gradient(circle, var(--accent-cyan), transparent 70%);
+    bottom: -200px;
+    right: -200px;
+    animation: drift-2 30s infinite alternate ease-in-out;
+  }
+
+  .glow-3 {
+    background: radial-gradient(circle, var(--primary), transparent 70%);
+    top: 40%;
+    left: 45%;
+    animation: drift-3 28s infinite alternate ease-in-out;
+  }
+
+  #cursor-spotlight {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle 500px at var(--mx, 50%) var(--my, 50%), rgba(59, 130, 246, 0.08), transparent 85%);
+  }
+
+  @keyframes drift-1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(200px, 150px) scale(1.2); }
+  }
+
+  @keyframes drift-2 {
+    0% { transform: translate(0, 0) scale(1.2); }
+    100% { transform: translate(-180px, -200px) scale(0.9); }
+  }
+
+  @keyframes drift-3 {
+    0% { transform: translate(0, 0) scale(0.95); }
+    100% { transform: translate(100px, -100px) scale(1.15); }
+  }
+
+  /* WEATHER BAR */
+  .weather-bar {
+    background: rgba(13, 20, 38, 0.6);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-glass);
+    color: var(--text-secondary);
+    padding: 10px 2rem;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
+  }
+
+  .weather-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .weather-item span {
+    color: var(--text-primary);
+  }
+
+  /* NAVIGATION */
+  nav {
+    background: rgba(6, 9, 19, 0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glass);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #fff 40%, var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    box-shadow: 0 4px 12px var(--primary-glow);
+    -webkit-text-fill-color: initial;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-link {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    background: none;
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-color: var(--border-glass);
+  }
+
+  .nav-link.active {
+    color: var(--primary);
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.2);
+  }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    color: white;
+    padding: 10px 22px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--primary-glow);
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--primary-glow);
+  }
+
+  /* MAIN CONTENT LAYOUT */
+  main {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 100px 2rem 120px;
+    text-align: center;
+  }
+
+  .hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+  }
+
+  .hero-badge span {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 10px #10b981;
+  }
+
+  h1.hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+    margin-bottom: 24px;
+    letter-spacing: -1.5px;
+  }
+
+  h1.hero-title em {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--primary), var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-style: normal;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 44px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-search {
+    background: rgba(13, 20, 38, 0.5);
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    padding: 10px 10px 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-premium);
+    max-width: 600px;
+    margin: 0 auto 48px;
+    backdrop-filter: blur(16px);
+    transition: all 0.3s ease;
+  }
+
+  .hero-search:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.25);
+  }
+
+  .hero-search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: none;
+  }
+
+  .hero-search input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .hero-search-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px var(--primary-glow);
+  }
+
+  .hero-search-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    background: linear-gradient(to bottom, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* SECTIONS */
+  .section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.08);
+    color: var(--primary);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+
+  .section-title span {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .see-all {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border-glass);
+    padding: 10px 20px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    background: var(--bg-surface);
+  }
+
+  .see-all:hover {
+    border-color: var(--primary);
+    background: rgba(59, 130, 246, 0.1);
+    transform: translateX(4px);
+  }
+
+  /* CATEGORIES */
+  .categories-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .categories-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-pill {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-glass);
+    border-radius: 100px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .cat-pill:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+    transform: translateY(-2px);
+  }
+
+  .cat-pill.active {
+    border-color: var(--primary);
+    color: var(--text-primary);
+    background: rgba(59, 130, 246, 0.15);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .cat-emoji {
+    font-size: 18px;
+  }
+
+  /* DESTINATIONS GRID & CARDS */
+  .destinations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+  }
+
+  .dest-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-premium);
+    border: 1px solid var(--border-glass);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .dest-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--border-glass-active);
+    box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.15), var(--shadow-premium);
+  }
+
+  .dest-img-wrap {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+  }
+
+  .dest-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dest-card:hover .dest-img {
+    transform: scale(1.08);
+  }
+
+  .dest-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 30%, rgba(6, 9, 19, 0.85));
+  }
+
+  .dest-badges {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-white {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .badge-blue {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .dest-score {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    background: rgba(13, 20, 38, 0.7);
+    border: 1px solid var(--border-glass);
+    border-radius: 10px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+  }
+
+  .score-star {
+    color: #fbbf24;
+  }
+
+  .dest-body {
+    padding: 24px;
+  }
+
+  .dest-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .dest-state {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dest-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .dest-tag {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-glass);
+    color: var(--text-secondary);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dest-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-glass);
+  }
+
+  .dest-weather {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .dest-budget {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .dest-match {
+    background: rgba(59, 130, 246, 0.05);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .dest-match strong {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* QUIZ Matchmaker UI */
+  .quiz-container {
+    background: var(--bg-surface);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-premium);
+    overflow: hidden;
+    border: 1px solid var(--border-glass);
+    backdrop-filter: blur(20px);
+  }
+
+  .quiz-progress {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent-purple));
+    transition: width 0.4s ease;
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 10px var(--primary);
+  }
+
+  .quiz-body {
+    padding: 48px;
+  }
+
+  .quiz-step-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+
+  .quiz-question {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .quiz-hint {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 36px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .option-card {
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .option-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: var(--bg-surface);
+    transform: translateY(-4px);
+  }
+
+  .option-card.selected {
+    border-color: var(--primary);
+    background: rgba(59, 130, 246, 0.1);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .option-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .option-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .option-card.selected .option-label {
+    color: var(--text-primary);
+  }
+
+  .quiz-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    font-size: 16px;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    outline: none;
+    transition: all 0.3s ease;
+    margin-bottom: 40px;
+  }
+
+  .quiz-input:focus {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1px solid var(--border-glass);
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-back:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--primary-glow);
+  }
+
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--primary-glow);
+  }
+
+  /* AI RESULT HEADER */
+  .ai-result-header {
+    background: linear-gradient(135deg, rgba(13, 20, 38, 0.8), rgba(63, 94, 251, 0.15));
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--border-glass);
+    padding: 40px;
+    margin-bottom: 40px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    backdrop-filter: blur(20px);
+  }
+
+  .ai-icon {
+    width: 68px;
+    height: 68px;
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .ai-result-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .ai-result-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+    padding: 32px 24px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-premium);
+    transform: translateY(-4px);
+  }
+
+  .feature-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .fi-blue { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); }
+  .fi-gold { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.2); }
+  .fi-green { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
+  .fi-purple { background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); }
+
+  .feature-title {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* DETAIL MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.8);
+    backdrop-filter: blur(12px);
+    z-index: 200;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-surface-solid);
+    border-radius: var(--radius-2xl);
+    width: 100%;
+    max-width: 820px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8);
+    border: 1px solid var(--border-glass);
+    margin: auto;
+    animation: modalSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes modalSlide {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-hero {
+    height: 340px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 30%, var(--bg-surface-solid));
+  }
+
+  .modal-hero-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 32px 40px;
+    color: var(--text-primary);
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+  }
+
+  .modal-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(6, 9, 19, 0.6);
+    border: 1px solid var(--border-glass);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+  }
+
+  .modal-body {
+    padding: 40px;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+
+  .modal-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--primary);
+    margin-bottom: 16px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-glass);
+    font-size: 14px;
+  }
+
+  .info-label {
+    color: var(--text-secondary);
+  }
+
+  .info-value {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .modal-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .attractions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .attraction-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.02);
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-glass);
+  }
+
+  .attraction-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+  }
+
+  .check-icon {
+    width: 20px;
+    height: 20px;
+    background: rgba(59, 130, 246, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--primary);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .modal-ai-box {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(255, 255, 255, 0.01));
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .modal-ai-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-ai-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 16px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--primary-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--primary-glow);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-glass);
+    padding: 16px 28px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* LOADING */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-surface-solid);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    z-index: 10;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid rgba(59, 130, 246, 0.1);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    box-shadow: var(--shadow-glow);
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 16px; color: var(--text-secondary); font-weight: 500; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+    margin-bottom: 32px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    color: var(--text-secondary);
+    border: none;
+    background: none;
+  }
+
+  .tab:hover {
+    color: var(--text-primary);
+  }
+
+  .tab.active {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  /* COMPARE TABLE */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-top: 16px;
+  }
+
+  th {
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 18px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  td {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border-glass);
+    font-size: 15px;
+    color: var(--text-primary);
+    text-align: center;
+    background: rgba(255, 255, 255, 0.005);
+  }
+
+  td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .compare-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .compare-checkbox-label:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: var(--bg-surface-hover);
+  }
+
+  .compare-checkbox-label input {
+    accent-color: var(--primary);
+    width: 16px;
+    height: 16px;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width: 768px){
+    .nav-links { display: none; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .checklist-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 32px; }
+    .quiz-body { padding: 32px 24px; }
+    .options-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient Motion Lights -->
+<div class="ambient-container">
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+</div>
+<div id="cursor-spotlight"></div>
+
+<!-- Weather Bar -->
+<div class="weather-bar" id="weatherBar">
+  <div class="weather-item">🌤️ <span>Delhi: 38°C, Sunny</span></div>
+  <div class="weather-item">🏔️ <span>Srinagar: 16°C, Mild</span></div>
+  <div class="weather-item">❄️ <span>Gulmarg: 8°C, Snowy</span></div>
+  <div class="weather-item">🏔️ <span>Manali: 14°C, Pleasant</span></div>
+  <div class="weather-item">🌊 <span>Goa: 29°C, Partly Cloudy</span></div>
+  <div class="weather-item">🌿 <span>Munnar: 18°C, Misty</span></div>
+  <div class="weather-item">🌸 <span>Guwahati: 27°C, Humid</span></div>
+  <div class="weather-item">❄️ <span>Kedarnath: 8°C, Clear</span></div>
+  <div class="weather-item">🏖️ <span>Mumbai: 28°C, Breezy</span></div>
+  <div class="weather-item">🌳 <span>Bengaluru: 22°C, Pleasant</span></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">🗺️</div>
+      Tripzo
+    </a>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="showPage('discover')">Discover</button>
+      <button class="nav-link" onclick="showPage('plan')">Plan My Trip</button>
+      <button class="nav-link" onclick="showPage('compare')">Compare</button>
+      <button class="nav-link" onclick="showPage('weekend')">Weekend Trips</button>
+    </div>
+    <button class="nav-cta" onclick="startQuiz()">✨ Find My Destination</button>
+  </div>
+</nav>
+
+<main>
+  <!-- DISCOVER PAGE -->
+  <div id="page-discover">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-badge"><span></span> AI-Powered Travel Discovery</div>
+        <h1 class="hero-title">Don't ask <em>where</em> to go,<br>ask <em>what kind</em> of trip</h1>
+        <p class="hero-sub">Tell us your mood, budget & travel style. Our AI finds the perfect Indian destination, just for you.</p>
+        <div class="hero-search">
+          <span style="font-size:18px">🔍</span>
+          <input type="text" placeholder="Search Srinagar, Gulmarg, Pahalgam, Goa, Manali..." id="searchInput" oninput="filterSearch(this.value)" onkeydown="if(event.key==='Enter')handleSearch()">
+          <button class="hero-search-btn" onclick="handleSearch()">Search</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-label">Destinations</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">28</div><div class="hero-stat-label">States Covered</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">AI</div><div class="hero-stat-label">Personalized</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="section" style="padding-bottom:0">
+      <div class="categories-scroll" id="catScroll">
+        <div class="cat-pill active" onclick="filterCategory('all')"><span class="cat-emoji">🌟</span> All</div>
+        <div class="cat-pill" onclick="filterCategory('Adventure')"><span class="cat-emoji">🧗</span> Adventure</div>
+        <div class="cat-pill" onclick="filterCategory('Nature')"><span class="cat-emoji">🌿</span> Nature</div>
+        <div class="cat-pill" onclick="filterCategory('Hill Station')"><span class="cat-emoji">⛰️</span> Hill Stations</div>
+        <div class="cat-pill" onclick="filterCategory('Beach')"><span class="cat-emoji">🏖️</span> Beaches</div>
+        <div class="cat-pill" onclick="filterCategory('Historical')"><span class="cat-emoji">🏛️</span> Historical</div>
+        <div class="cat-pill" onclick="filterCategory('Spiritual')"><span class="cat-emoji">🙏</span> Spiritual</div>
+        <div class="cat-pill" onclick="filterCategory('Wildlife')"><span class="cat-emoji">🐯</span> Wildlife</div>
+        <div class="cat-pill" onclick="filterCategory('Relaxation')"><span class="cat-emoji">🧘</span> Relaxation</div>
+      </div>
+    </div>
+
+    <!-- States Filter -->
+    <div class="section" style="padding-top:20px; padding-bottom:0;">
+      <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); margin-bottom:12px;">Filter by State</div>
+      <div class="categories-scroll" id="stateScroll">
+        <div class="cat-pill active" onclick="filterState('all', this)"><span class="cat-emoji">🗺️</span> All India</div>
+        <div class="cat-pill" onclick="filterState('Jammu & Kashmir', this)"><span class="cat-emoji">🏔️</span> Jammu & Kashmir</div>
+        <div class="cat-pill" onclick="filterState('Himachal Pradesh', this)"><span class="cat-emoji">⛰️</span> Himachal Pradesh</div>
+        <div class="cat-pill" onclick="filterState('Uttarakhand', this)"><span class="cat-emoji">🌲</span> Uttarakhand</div>
+        <div class="cat-pill" onclick="filterState('Rajasthan', this)"><span class="cat-emoji">🏰</span> Rajasthan</div>
+        <div class="cat-pill" onclick="filterState('Kerala', this)"><span class="cat-emoji">🌴</span> Kerala</div>
+        <div class="cat-pill" onclick="filterState('Goa', this)"><span class="cat-emoji">🏖️</span> Goa</div>
+        <div class="cat-pill" onclick="filterState('Karnataka', this)"><span class="cat-emoji">🛕</span> Karnataka</div>
+        <div class="cat-pill" onclick="filterState('Assam', this)"><span class="cat-emoji">🌿</span> Assam</div>
+        <div class="cat-pill" onclick="filterState('Ladakh', this)"><span class="cat-emoji">🏔️</span> Ladakh</div>
+      </div>
+    </div>
+
+    <!-- Destinations -->
+    <div class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-tag" id="destTag">Featured Destinations</div>
+          <h2 class="section-title">Explore <span>Incredible India</span></h2>
+        </div>
+        <button class="see-all" onclick="startQuiz()">Get AI Picks →</button>
+      </div>
+      <div class="destinations-grid" id="destinationsGrid"></div>
+    </div>
+
+    <!-- Features -->
+    <div style="background: rgba(13, 20, 38, 0.4); border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass); padding: 80px 2rem;">
+      <div style="max-width:1200px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:50px">
+          <div class="section-tag">Smart Features</div>
+          <h2 class="section-title">Everything you need for <span style="background: linear-gradient(135deg, var(--accent-cyan), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">the perfect trip</span></h2>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card" onclick="startQuiz()">
+            <div class="feature-icon fi-blue">🤖</div>
+            <div class="feature-title">AI Trip Advisor</div>
+            <div class="feature-desc">Answer 7 questions, get perfectly matched destinations with AI explanations</div>
+          </div>
+          <div class="feature-card" onclick="showPage('compare')">
+            <div class="feature-icon fi-gold">⚖️</div>
+            <div class="feature-title">Compare Destinations</div>
+            <div class="feature-desc">Side-by-side comparison of weather, budget, activities & crowd levels</div>
+          </div>
+          <div class="feature-card" onclick="showPage('weekend')">
+            <div class="feature-icon fi-green">🗺️</div>
+            <div class="feature-title">Weekend Escapes</div>
+            <div class="feature-desc">Find getaways within 100–1000 km from your city for a quick break</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-purple">🎒</div>
+            <div class="feature-title">Smart Packing Lists</div>
+            <div class="feature-desc">AI-generated packing checklists based on weather, activities & duration</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN PAGE (Quiz) -->
+  <div id="page-plan" style="display:none">
+    <div class="section" style="max-width:800px;padding-top:48px">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="section-tag">AI Matchmaker</div>
+        <h2 class="section-title">Find Your <span>Perfect Trip</span></h2>
+        <p style="color:var(--text-secondary);font-size:15px;margin-top:8px">Answer 7 quick questions and we'll find your ideal destination</p>
+      </div>
+      <div class="quiz-container" id="quizContainer">
+        <div class="quiz-progress"><div class="quiz-progress-fill" id="quizProgress" style="width:0%"></div></div>
+        <div class="quiz-body" id="quizBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS PAGE -->
+  <div id="page-results" style="display:none">
+    <div class="section">
+      <div class="ai-result-header">
+        <div class="ai-icon">🤖</div>
+        <div>
+          <div class="ai-result-title" id="resultTitle">Your Perfect Matches</div>
+          <div class="ai-result-sub" id="resultSub">Based on your preferences, here are the best destinations for you</div>
+        </div>
+      </div>
+      <div class="destinations-grid" id="resultsGrid"></div>
+      <div style="text-align:center;margin-top:50px">
+        <button class="btn-outline" onclick="showPage('plan');startQuiz()">🔄 Try Different Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE PAGE -->
+  <div id="page-compare" style="display:none">
+    <div class="section">
+      <div class="section-tag">Destination Compare</div>
+      <h2 class="section-title" style="margin-bottom:8px">Compare <span>Side by Side</span></h2>
+      <p style="color:var(--text-secondary);font-size:15px;margin-bottom:32px">Select up to 3 destinations to compare</p>
+      
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px" id="compareSelectors"></div>
+      
+      <div id="compareResult"></div>
+    </div>
+  </div>
+
+  <!-- WEEKEND PAGE -->
+  <div id="page-weekend" style="display:none">
+    <div class="section">
+      <div class="section-tag">Weekend Escapes</div>
+      <h2 class="section-title" style="margin-bottom:8px">Trips <span>Near You</span></h2>
+      <p style="color:var(--text-secondary);font-size:15px;margin-bottom:28px">Quick getaways based on travel distance</p>
+      
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px">
+        <button class="cat-pill active" onclick="filterWeekend(100,this)">📍 Within 100 km</button>
+        <button class="cat-pill" onclick="filterWeekend(250,this)">🚗 Within 250 km</button>
+        <button class="cat-pill" onclick="filterWeekend(500,this)">🚂 Within 500 km</button>
+        <button class="cat-pill" onclick="filterWeekend(1000,this)">✈️ Within 1000 km</button>
+      </div>
+      <div class="destinations-grid" id="weekendGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- DESTINATION MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="destModal">
+    <div class="modal-hero">
+      <img src="" alt="" id="modalHeroImg">
+      <div class="modal-hero-overlay"></div>
+      <div class="modal-hero-content">
+        <div class="modal-title" id="modalName"></div>
+        <div class="modal-subtitle" id="modalState"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('overview',this)">Overview</button>
+        <button class="tab" onclick="switchTab('weather',this)">Weather</button>
+        <button class="tab" onclick="switchTab('packing',this)">Packing List</button>
+        <button class="tab" onclick="switchTab('itinerary',this)">Itinerary</button>
+      </div>
+      <div id="tabOverview"></div>
+      <div id="tabWeather" style="display:none"></div>
+      <div id="tabPacking" style="display:none"></div>
+      <div id="tabItinerary" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Ambient cursor tracking
+document.addEventListener('mousemove', (e) => {
+  document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+  document.documentElement.style.setProperty('--my', e.clientY + 'px');
+});
+
+// ===== DATA =====
+const destinations = [
+  {id:1,name:"Manali",state:"Himachal Pradesh",category:"Hill Station",types:["Adventure","Nature","Hill Station"],image:"https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=600&q=70",budget:"₹8,000–20,000",budgetLevel:"₹5,000–15,000",temp:"14°C",weather:"☁️ Pleasant",weatherDetail:"Cool & misty",score:9.4,crowd:"Medium",distance:540,tags:["Snow","Trekking","Solang Valley"],desc:"Nestled in the Kullu Valley at 2,050m, Manali is where Himalayan adventure meets serene valley life. Famous for Rohtang Pass, river rafting, and cafe culture.",attractions:["Rohtang Pass","Hadimba Temple","Solang Valley","Mall Road","Beas River"],food:["Siddu","Aktori","Babru","Local Trout"],duration:"3–7 days",airport:"Bhuntar Airport (50 km)",railway:"Chandigarh Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Temperatures drop to 5°C at night. Pack warm layers, trekking shoes, and a rain jacket.",seasonal:"April–June & Sep–Nov"},
+  {id:2,name:"Goa",state:"Goa",category:"Beach",types:["Beach","Relaxation","Adventure"],image:"https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600&q=70",budget:"₹6,000–18,000",budgetLevel:"₹5,000–15,000",temp:"29°C",weather:"⛅ Warm",weatherDetail:"Sunny & breezy",score:9.1,crowd:"High",distance:580,tags:["Beaches","Nightlife","Water Sports"],desc:"India's party capital and beach paradise. From the golden sands of Calangute to the serene shores of Palolem, Goa offers something for every traveler.",attractions:["Calangute Beach","Fort Aguada","Dudhsagar Falls","Anjuna Flea Market","Churches of Old Goa"],food:["Fish Curry Rice","Bebinca","Prawn Balchão","Feni"],duration:"3–7 days",airport:"Goa International Airport (30 km)",railway:"Madgaon Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Pack light cottons, sunscreen SPF 50+, swimwear, and waterproof sandals. Evenings can be breezy.",seasonal:"Oct–March"},
+  {id:3,name:"Nainital",state:"Uttarakhand",category:"Hill Station",types:["Nature","Hill Station","Family"],image:"https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=600&q=70",budget:"₹4,000–12,000",budgetLevel:"Under ₹5,000",temp:"18°C",weather:"🌤️ Pleasant",weatherDetail:"Cool & clear",score:8.8,crowd:"Medium",distance:320,tags:["Lake","Boating","Viewpoints"],desc:"The 'Lake District of India', Nainital is built around the stunning Naini Lake surrounded by seven hills. A perfect family getaway with colonial charm.",attractions:["Naini Lake","Mall Road","Snow View Point","Nainital Zoo","Tiffin Top"],food:["Bal Mithai","Singori","Bhatt ki Churkani","Kafuli"],duration:"2–4 days",airport:"Pantnagar Airport (65 km)",railway:"Kathgodam Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry a light jacket and umbrella. Monsoon (July–Aug) brings leeches; avoid trek trails.",seasonal:"March–June & Sep–Nov"},
+  {id:4,name:"Ladakh",state:"Ladakh",category:"Adventure",types:["Adventure","Nature","Solo Travel"],image:"https://images.unsplash.com/photo-1621849400072-f554417f744f?w=600&q=70",budget:"₹15,000–40,000",budgetLevel:"₹15,000–30,000",temp:"8°C",weather:"☀️ Cold & Clear",weatherDetail:"High altitude desert",score:9.7,crowd:"Low",distance:820,tags:["Passes","Monasteries","Pangong Lake"],desc:"The 'Land of High Passes' — a stark, breathtaking landscape of turquoise lakes, ancient monasteries, and the world's highest motorable roads. An epic adventure.",attractions:["Pangong Tso","Nubra Valley","Khardung La","Hemis Monastery","Magnetic Hill"],food:["Thukpa","Momos","Skyu","Butter Tea","Chang"],duration:"7–14 days",airport:"Kushok Bakula Rimpochee Airport",railway:"Jammu Tawi Railway Station",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"AMS (altitude sickness) is real. Acclimatize for 2 days. Pack thermal layers, UV-protection sunglasses, and warm sleeping bag.",seasonal:"June–September"},
+  {id:5,name:"Munnar",state:"Kerala",category:"Nature",types:["Nature","Relaxation","Romantic"],image:"https://images.unsplash.com/photo-1587922546307-776227941871?w=600&q=70",budget:"₹5,000–15,000",budgetLevel:"₹5,000–15,000",temp:"18°C",weather:"🌿 Misty",weatherDetail:"Cool & refreshing",score:9.2,crowd:"Low",distance:690,tags:["Tea Gardens","Waterfalls","Biodiversity"],desc:"Emerald hills draped in tea plantations, misty valleys, and the intoxicating scent of fresh tea. Munnar is Kerala's crown jewel of natural beauty.",attractions:["Eravikulam National Park","Mattupetty Dam","Attukal Waterfalls","Tea Museum","Anamudi Peak"],food:["Kerala Sadya","Appam & Stew","Puttu","Fish Moilee"],duration:"3–5 days",airport:"Cochin International Airport (110 km)",railway:"Aluva Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Pack warm clothes for mornings and evenings. Carry waterproof gear during monsoon. Leeches are common on trails — wear full shoes.",seasonal:"Sep–March"},
+  {id:6,name:"Varanasi",state:"Uttar Pradesh",category:"Spiritual",types:["Spiritual","Historical","Cultural"],image:"https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=600&q=70",budget:"₹3,000–10,000",budgetLevel:"Under ₹5,000",temp:"28°C",weather:"☀️ Warm",weatherDetail:"Humid & sacred",score:9.0,crowd:"High",distance:870,tags:["Ghats","Aarti","Ancient Temples"],desc:"One of the world's oldest inhabited cities. The ghats, the Ganga Aarti, the winding lanes — Varanasi is a profound spiritual experience that stays with you forever.",attractions:["Dashashwamedh Ghat","Kashi Vishwanath Temple","Sarnath","Manikarnika Ghat","Assi Ghat"],food:["Banarasi Paan","Thandai","Malaiyyo","Kachori-Sabzi","Chaat"],duration:"2–4 days",airport:"Lal Bahadur Shastri Airport (25 km)",railway:"Varanasi Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry light cotton clothes. Avoid leather items near temple ghats. A rain jacket during Jul–Aug.",seasonal:"Oct–March"},
+  {id:7,name:"Ranthambore",state:"Rajasthan",category:"Wildlife",types:["Wildlife","Adventure","Nature"],image:"https://images.unsplash.com/photo-1602491453977-63a33a51eae6?w=600&q=70",budget:"₹8,000–25,000",budgetLevel:"₹5,000–15,000",temp:"32°C",weather:"☀️ Warm",weatherDetail:"Semi-arid & dry",score:8.9,crowd:"Medium",distance:400,tags:["Tigers","Jungle Safari","Fort"],desc:"India's most famous tiger reserve where ancient ruins meet a thriving ecosystem. Spot the majestic Bengal Tiger against a dramatic fortress backdrop.",attractions:["Jungle Safari","Ranthambore Fort","Padam Talao","Trinetra Ganesh Temple","Zone 1–6 Safaris"],food:["Dal Baati Churma","Ghevar","Rajasthani Thali","Ker Sangri"],duration:"2–3 days",airport:"Jaipur International Airport (170 km)",railway:"Sawai Madhopur Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry khaki/earthy toned clothing. Binoculars are essential. Apply insect repellent. Summer safari: carry water.",seasonal:"Oct–June"},
+  {id:8,name:"Andaman Islands",state:"Andaman & Nicobar",category:"Beach",types:["Beach","Adventure","Relaxation"],image:"https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=600&q=70",budget:"₹15,000–35,000",budgetLevel:"₹15,000–30,000",temp:"27°C",weather:"🌊 Tropical",weatherDetail:"Warm & humid",score:9.5,crowd:"Low",distance:1400,tags:["Snorkeling","Scuba Diving","Pristine Beaches"],desc:"India's tropical paradise with crystal-clear turquoise waters, white sandy beaches, and one of the world's best snorkeling and diving experiences.",attractions:["Radhanagar Beach","Cellular Jail","Havelock Island","Neil Island","Ross Island"],food:["Grilled Fish","Prawn Curry","Coconut Crab","Seafood Platter"],duration:"5–10 days",airport:"Veer Savarkar International Airport",railway:"No railway (fly or ship)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Lightweight cottons, reef-safe sunscreen, snorkel gear (or rent on site), waterproof dry bag. Avoid July–Sep (cyclone season).",seasonal:"Oct–May"},
+  {id:9,name:"Srinagar",state:"Jammu & Kashmir",category:"Hill Station",types:["Nature","Hill Station","Romantic"],image:"https://images.unsplash.com/photo-1566228015668-4c45dbc4e2f5?w=600&q=70",budget:"₹7,000–18,000",budgetLevel:"₹5,000–15,000",temp:"16°C",weather:"⛅ Mild",weatherDetail:"Misty & fresh",score:9.3,crowd:"Medium",distance:800,tags:["Dal Lake","Shikara","Mughal Gardens"],desc:"The summer capital of Jammu and Kashmir, celebrated for its floating wooden houseboats, beautiful Mughal gardens, and peaceful shikara boat rides on Dal Lake.",attractions:["Dal Lake","Shalimar Bagh","Nishat Bagh","Indira Gandhi Tulip Garden","Hazratbal Shrine"],food:["Wazwan","Kahwa","Rogan Josh","Yakhni","Gustaba"],duration:"3–5 days",airport:"Srinagar Airport",railway:"Jammu Tawi Railway Station (280 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Evenings are chilly. Bring light woolens for summer and heavy layers for winter.",seasonal:"April–October"},
+  {id:10,name:"Jaipur",state:"Rajasthan",category:"Historical",types:["Historical","Cultural","Family"],image:"https://images.unsplash.com/photo-1477584308802-e9c378852d92?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"30°C",weather:"☀️ Warm",weatherDetail:"Dry & sunny",score:9.2,crowd:"High",distance:270,tags:["Palaces","Forts","Hawa Mahal"],desc:"The legendary 'Pink City' of Rajasthan, renowned for its architectural masterpieces, chaotic colorful bazaars, majestic hill forts, and royal heritage.",attractions:["Hawa Mahal","Amber Fort","City Palace","Jantar Mantar","Nahargarh Fort"],food:["Dal Baati Churma","Pyaaz Kachori","Gatte ki Sabzi","Lassi","Laal Maas"],duration:"2–4 days",airport:"Jaipur Airport",railway:"Jaipur Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Sun hats, sunscreen, and cotton wear are key. Winter is the most pleasant visiting window.",seasonal:"October–March"},
+  {id:11,name:"Agra",state:"Uttar Pradesh",category:"Historical",types:["Historical","Cultural","Family"],image:"https://images.unsplash.com/photo-1564507592333-c60657eea523?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"27°C",weather:"☀️ Sunny",weatherDetail:"Warm & dry",score:9.4,crowd:"High",distance:230,tags:["Taj Mahal","Mughal","Yamuna River"],desc:"Home to the Taj Mahal, one of the Seven Wonders of the World. Agra is a majestic window into the heights of Mughal architecture and artistry.",attractions:["Taj Mahal","Agra Fort","Fatehpur Sikri","Itimad-ud-Daulah","Mehtab Bagh"],food:["Petha","Bedai Sabzi","Mughlai Biryani","Kebabs"],duration:"1–2 days",airport:"Agra Airport / Delhi Airport",railway:"Agra Cantt Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Strict security checkpoints at the Taj Mahal. Do not pack tripods, notebooks, or large bags.",seasonal:"November–February"},
+  {id:12,name:"Darjeeling",state:"West Bengal",category:"Hill Station",types:["Nature","Hill Station","Relaxation"],image:"https://images.unsplash.com/photo-1555899434-94d1368aa7af?w=600&q=70",budget:"₹6,000–15,000",budgetLevel:"₹5,000–15,000",temp:"12°C",weather:"❄️ Cool",weatherDetail:"Foggy & green",score:9.0,crowd:"Medium",distance:1300,tags:["Tea Estates","Toy Train","Kanchenjunga"],desc:"Famed for its globally acclaimed black tea and spectacular vistas of Mount Kanchenjunga. Darjeeling preserves a nostalgic colonial aesthetic and Himalayan fresh air.",attractions:["Tiger Hill","Darjeeling Himalayan Railway","Batasia Loop","Ghoom Monastery","Happy Valley Tea Estate"],food:["Momos","Thukpa","Darjeeling Tea","Alu Dum","Chhurpi"],duration:"3–5 days",airport:"Bagdogra Airport (70 km)",railway:"New Jalpaiguri Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Weather changes rapidly. Keep windbreakers and compact umbrellas handy.",seasonal:"March–May & Oct–Dec"},
+  {id:13,name:"Alleppey",state:"Kerala",category:"Nature",types:["Nature","Relaxation","Romantic"],image:"https://images.unsplash.com/photo-1593693397690-362cb9666fc2?w=600&q=70",budget:"₹8,000–18,000",budgetLevel:"₹5,000–15,000",temp:"28°C",weather:"🌴 Warm",weatherDetail:"Humid & serene",score:9.3,crowd:"Medium",distance:2100,tags:["Houseboat","Backwaters","Canals"],desc:"Commonly called the 'Venice of the East', Alleppey is famous for its labyrinth of peaceful canals, sprawling lakes, and overnight cruises in traditional houseboats.",attractions:["Vembanad Lake","Alappuzha Beach","Pathiramanal Island","Kuttanad Backwaters","Marari Beach"],food:["Karimeen Pollichathu","Banana Chips","Kerala Parotta","Toddy"],duration:"2–3 days",airport:"Cochin International Airport (80 km)",railway:"Alappuzha Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Use mosquito repellents. Cotton apparel is recommended year-round.",seasonal:"September–March"},
+  {id:14,name:"Hampi",state:"Karnataka",category:"Historical",types:["Historical","Spiritual","Solo Travel"],image:"https://images.unsplash.com/photo-1600100397608-f010e42ec9fb?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"31°C",weather:"☀️ Hot & Dry",weatherDetail:"Breathtaking ruins",score:9.5,crowd:"Low",distance:1500,tags:["Ruins","Vijayanagara","Stone Chariot"],desc:"A UNESCO World Heritage Site featuring the spectacular ruins of the medieval Vijayanagara Empire amidst a dramatic, boulder-strewn landscape.",attractions:["Virupaksha Temple","Stone Chariot at Vitthala Temple","Lotus Mahal","Matanga Hill","Hemakuta Hill"],food:["South Indian Thali","Neer Dosa","Idli","Filter Coffee"],duration:"3–4 days",airport:"Hubli Airport (140 km)",railway:"Hosapete Railway Station (13 km)",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Excellent walking shoes and hats are mandatory for climbing the sun-drenched stone ruins.",seasonal:"October–February"},
+  {id:15,name:"Ooty",state:"Tamil Nadu",category:"Hill Station",types:["Nature","Hill Station","Family"],image:"https://images.unsplash.com/photo-1590053416248-cb86b77ad2ba?w=600&q=70",budget:"₹5,000–14,000",budgetLevel:"₹5,000–15,000",temp:"16°C",weather:"🌤️ Pleasant",weatherDetail:"Cool mountain air",score:8.9,crowd:"High",distance:1900,tags:["Nilgiri","Toy Train","Botanical Garden"],desc:"The queen of Southern hill stations, Ooty stands surrounded by tea gardens, towering eucalyptus trees, and peaceful lakes.",attractions:["Ooty Lake","Botanical Gardens","Doddabetta Peak","Nilgiri Mountain Railway","Rose Garden"],food:["Ooty Chocolates","Varkey","Nilgiri Tea","Avial","Kootu"],duration:"2–4 days",airport:"Coimbatore Airport (88 km)",railway:"Udhagamandalam Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Bring light sweaters or cardigans even during summer visits.",seasonal:"March–June & Oct–Nov"},
+  {id:16,name:"Coorg",state:"Karnataka",category:"Nature",types:["Nature","Hill Station","Relaxation"],image:"https://images.unsplash.com/photo-1628155930542-3c7a64e2c833?w=600&q=70",budget:"₹6,000–15,000",budgetLevel:"₹5,000–15,000",temp:"20°C",weather:"🌿 Misty",weatherDetail:"Lush & refreshing",score:9.1,crowd:"Medium",distance:1800,tags:["Coffee Plantations","Abbey Falls","Golden Temple"],desc:"Known as the 'Scotland of India', Coorg is a misty coffee haven with cascading waterfalls, rich biodiversity, and deep heritage.",attractions:["Abbey Falls","Raja's Seat","Nagarhole National Park","Namdroling Nyingmapa Monastery","Talakaveri"],food:["Pandhi Curry","Kotu Roti","Kadambuttu","Bamboo Shoot Curry"],duration:"2–4 days",airport:"Kannur Airport (90 km)",railway:"Mysore Railway Station (120 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Leech protections are vital if trekking during or shortly after the monsoons.",seasonal:"October–March"},
+  {id:17,name:"Pondicherry",state:"Puducherry",category:"Beach",types:["Beach","Cultural","Relaxation"],image:"https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600&q=70",budget:"₹5,000–13,000",budgetLevel:"₹5,000–15,000",temp:"28°C",weather:"🌊 Coastal",weatherDetail:"Humid & breezy",score:8.8,crowd:"Medium",distance:2100,tags:["French Colony","Auroville","Pristine Beaches"],desc:"A charming coastal enclave blending French colonial architecture, colorful streets, quiet ashrams, and beautiful sandy beaches.",attractions:["Promenade Beach","Paradise Beach","Auroville Matrimandir","French Quarter","Sri Aurobindo Ashram"],food:["Croissants","Ratatouille","Crepes","South Indian Filter Coffee"],duration:"2–4 days",airport:"Chennai International Airport (135 km)",railway:"Puducherry Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Extremely cycle-friendly. Rent a bicycle locally and wear light cotton fabrics.",seasonal:"October–March"},
+  {id:18,name:"Rishikesh",state:"Uttarakhand",category:"Spiritual",types:["Spiritual","Adventure","Solo Travel"],image:"https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=600&q=70",budget:"₹4,000–9,000",budgetLevel:"Under ₹5,000",temp:"22°C",weather:"🌤️ Sunny",weatherDetail:"Sacred & refreshing",score:9.3,crowd:"High",distance:240,tags:["Ganges","Rafting","Yoga"],desc:"The 'Yoga Capital of the World'. Rishikesh sits along the emerald Ganges, serving as an epicentre for yoga, meditation, and wild white-water rafting.",attractions:["Lakshman Jhula","Triveni Ghat","Beatles Ashram","Neer Garh Waterfall","Shivpuri Rafting Point"],food:["Aloo Puri","Ayurvedic Food","Samosas","Lassi"],duration:"2–4 days",airport:"Dehradun Airport (20 km)",railway:"Haridwar Railway Station (25 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Strict vegetarianism and alcohol bans are enforced across town.",seasonal:"September–November & March–May"},
+  {id:19,name:"Amritsar",state:"Punjab",category:"Spiritual",types:["Spiritual","Historical","Cultural"],image:"https://images.unsplash.com/photo-1588598126483-2410482909b7?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"24°C",weather:"🌤️ Clear",weatherDetail:"Dry & sunny",score:9.5,crowd:"High",distance:450,tags:["Golden Temple","Wagah Border","Langar"],desc:"Focal point of the Sikh religion, Amritsar houses the spectacular Harmandir Sahib (Golden Temple) and celebrates a legendary heritage of hospitality.",attractions:["Harmandir Sahib","Jallianwala Bagh","Wagah Border Ceremony","Partition Museum","Gobindgarh Fort"],food:["Amritsari Kulcha","Lassi","Maa ki Dal","Kada Prasad"],duration:"2 days",airport:"Sri Guru Ram Dass Jee International Airport",railway:"Amritsar Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Heads must remain covered inside the Golden Temple complex. Keep clean headscarves handy.",seasonal:"October–March"},
+  {id:20,name:"Jaisalmer",state:"Rajasthan",category:"Adventure",types:["Adventure","Historical","Solo Travel"],image:"https://images.unsplash.com/photo-1504681869696-d977211a5f4c?w=600&q=70",budget:"₹7,000–16,000",budgetLevel:"₹5,000–15,000",temp:"26°C",weather:"☀️ Desert Warm",weatherDetail:"Chilly desert nights",score:9.2,crowd:"Medium",distance:780,tags:["Thar Desert","Sand Dunes","Jaisalmer Fort"],desc:"The 'Golden City' rises from the heart of the Thar Desert, boasting a stunning sandstone living fort, ancient havelis, and camel safari camps.",attractions:["Jaisalmer Fort","Sam Sand Dunes","Patwon Ki Haveli","Gadisar Lake","Thar Heritage Museum"],food:["Ker Sangri","Dal Baati","Makhaniya Lassi","Gatte ki Sabzi"],duration:"2–3 days",airport:"Jaisalmer Airport / Jodhpur Airport (280 km)",railway:"Jaisalmer Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Pack windbreakers and thermal wear for desert camping, as night temperatures drop drastically.",seasonal:"October–March"},
+  {id:21,name:"Shimla",state:"Himachal Pradesh",category:"Hill Station",types:["Hill Station","Nature","Family"],image:"https://images.unsplash.com/photo-1562670222-1d54238c3539?w=600&q=70",budget:"₹6,000–15,000",budgetLevel:"₹5,000–15,000",temp:"13°C",weather:"❄️ Cool",weatherDetail:"Clear alpine skies",score:8.7,crowd:"High",distance:340,tags:["Kalka Toy Train","Ridge","Mall Road"],desc:"Once the summer capital of British India, Shimla is a legendary Himalayan destination offering classic colonial architecture and views of snowy peaks.",attractions:["The Ridge","Mall Road","Jakhoo Temple","Kalka-Shimla Toy Train","Kufri"],food:["Chha Gosht","Mash Daal","Siddu","Momos"],duration:"2–4 days",airport:"Shimla Airport / Chandigarh Airport (110 km)",railway:"Shimla Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Mall Road is a pedestrian-only zone. Expect to walk heavily; bring sensible walking shoes.",seasonal:"March–June & Dec–Jan"},
+  {id:22,name:"Udaipur",state:"Rajasthan",category:"Historical",types:["Historical","Romantic","Romantic"],image:"https://images.unsplash.com/photo-1595908129746-57ca1a63dd4d?w=600&q=70",budget:"₹8,000–22,000",budgetLevel:"₹15,000–30,000",temp:"27°C",weather:"🌤️ Warm",weatherDetail:"Serene lake views",score:9.4,crowd:"Medium",distance:660,tags:["Lake Pichola","City Palace","Lake Palace"],desc:"The 'City of Lakes' or 'Venice of the East', Udaipur is a romantic wonderland of white marble palaces floating on glassy blue lakes.",attractions:["City Palace","Lake Pichola Boat Cruise","Jag Mandir","Sajjangarh Monsoon Palace","Fateh Sagar Lake"],food:["Rajasthani Thali","Mirchi Bada","Kachori","Dal Baati"],duration:"3–4 days",airport:"Udaipur Airport",railway:"Udaipur City Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"A sunset boat cruise on Lake Pichola is highly recommended. Dress code is moderate at palaces.",seasonal:"September–March"},
+  {id:23,name:"Khajuraho",state:"Madhya Pradesh",category:"Historical",types:["Historical","Cultural","Solo Travel"],image:"https://images.unsplash.com/photo-1608958415714-c1fa90bead3f?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"26°C",weather:"🌤️ Sunny",weatherDetail:"Dry & pleasant",score:9.1,crowd:"Low",distance:650,tags:["Temples","Sculptures","UNESCO"],desc:"Famous worldwide for its UNESCO-listed group of temples, adorned with intricate, jaw-dropping medieval stone carvings and sculptures.",attractions:["Kandariya Mahadeva Temple","Lakshmana Temple","Western Group of Temples","Panna National Park"],food:["Korma","Jalebi","Kebab","Bundelkhand Thali"],duration:"2 days",airport:"Khajuraho Airport",railway:"Khajuraho Railway Station",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Hire a certified local guide to truly appreciate the history behind the carvings.",seasonal:"October–March"},
+  {id:24,name:"Kaziranga",state:"Assam",category:"Wildlife",types:["Wildlife","Nature","Adventure"],image:"https://images.unsplash.com/photo-1528127269322-539801943592?w=600&q=70",budget:"₹8,000–18,000",budgetLevel:"₹5,000–15,000",temp:"23°C",weather:"🌿 Humid",weatherDetail:"Green marshlands",score:9.4,crowd:"Low",distance:1900,tags:["One-Horned Rhino","Jeep Safari","Brahmaputra"],desc:"A sanctuary of marshes and tall elephant grass, Kaziranga holds the world's largest population of the prehistoric Great Indian One-Horned Rhinoceros.",attractions:["Jeep Safari","Elephant Safari","Kaziranga Orchid Park","Brahmaputra River Boat Cruise"],food:["Assamese Thali","Masor Tenga (Sour Fish)","Pitha","Duck Curry"],duration:"2–3 days",airport:"Jorhat Airport (75 km) / Guwahati Airport (220 km)",railway:"Furkating Junction (75 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Sanctuary closes entirely during the monsoon season (June to September) due to river flooding.",seasonal:"November–April"},
+  {id:25,name:"Puri",state:"Odisha",category:"Spiritual",types:["Spiritual","Beach","Family"],image:"https://images.unsplash.com/photo-1590001155093-a3c66ab0c3ff?w=600&q=70",budget:"₹4,000–11,000",budgetLevel:"Under ₹5,000",temp:"29°C",weather:"🌊 Coastal Warm",weatherDetail:"Breezy & sunny",score:8.9,crowd:"High",distance:1300,tags:["Jagannath Temple","Puri Beach","Konark Sun Temple"],desc:"A sacred Hindu pilgrimage center on the Bay of Bengal, Puri boasts the ancient Jagannath Temple and long, golden sand beaches.",attractions:["Shree Jagannath Temple","Golden Beach","Konark Sun Temple (35 km)","Chilika Lake (50 km)"],food:["Mahaprasad","Khaja","Chhena Poda","Pakhala Bhat","Fish Curry"],duration:"2–3 days",airport:"Bhubaneswar Airport (60 km)",railway:"Puri Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Non-Hindus are restricted from entering the inner sanctum of the Jagannath Temple.",seasonal:"October–March"},
+  {id:26,name:"Kodaikanal",state:"Tamil Nadu",category:"Hill Station",types:["Nature","Hill Station","Romantic"],image:"https://images.unsplash.com/photo-1614082242765-7c98ca0f3df3?w=600&q=70",budget:"₹5,000–13,000",budgetLevel:"₹5,000–15,000",temp:"17°C",weather:"🌿 Cool & Misty",weatherDetail:"Dense pine forests",score:9.0,crowd:"Medium",distance:2100,tags:["Kodaikanal Lake","Pine Forest","Coaker's Walk"],desc:"The 'Gift of the Forest', Kodaikanal is a misty hill retreat set on a high plateau, famed for its star-shaped lake and forested walking trails.",attractions:["Kodaikanal Lake","Coaker's Walk","Pillar Rocks","Pine Forest","Bryant Park"],food:["Home-made Chocolates","Plums & Pears","South Indian Meals"],duration:"2–4 days",airport:"Madurai Airport (120 km)",railway:"Kodai Road Railway Station (80 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Prone to sudden showers. Always pack light waterproof outer layers.",seasonal:"September–May"},
+  {id:27,name:"Gokarna",state:"Karnataka",category:"Beach",types:["Beach","Spiritual","Solo Travel"],image:"https://images.unsplash.com/photo-1604999333679-b86d54738315?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"29°C",weather:"🌊 Coastal Sunny",weatherDetail:"Laidback beach vibes",score:9.2,crowd:"Low",distance:1700,tags:["Om Beach","Half Moon Beach","Mahabaleshwar Temple"],desc:"A coastal town offering a quieter, bohemian alternative to Goa, Gokarna hosts sacred Shiva temples alongside pristine crescent beaches.",attractions:["Om Beach","Kudle Beach","Half Moon Beach","Mahabaleshwar Temple","Paradise Beach"],food:["Seafood Pizza","Nutella Pancakes","Fish Thali","Gadbad Ice Cream"],duration:"2–4 days",airport:"Goa International Airport (140 km)",railway:"Gokarna Road Railway Station",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Beach trekking is a key draw. Pack sturdy, slip-resistant hiking sandals.",seasonal:"October–March"},
+  {id:28,name:"Mahabaleshwar",state:"Maharashtra",category:"Hill Station",types:["Nature","Hill Station","Family"],image:"https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"19°C",weather:"🌤️ Pleasant",weatherDetail:"Cool mountain breezes",score:8.8,crowd:"High",distance:1400,tags:["Strawberry Farms","Venna Lake","Wilson Point"],desc:"A scenic getaway in the Western Ghats, renowned for its massive strawberry cultivation, historical viewpoints, and pleasant year-round climate.",attractions:["Venna Lake","Mapro Garden","Arthur's Seat","Elephant's Head Point","Pratapgad Fort"],food:["Strawberry Cream","Mapro Jam","Corn Pattice","Maharashtrian Thali"],duration:"2–3 days",airport:"Pune Airport (120 km)",railway:"Wathar Railway Station (60 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Monsoons (July-Sept) bring heavy downpours that shroud viewpoints in heavy fog.",seasonal:"October–June"},
+  {id:29,name:"Dharamshala",state:"Himachal Pradesh",category:"Hill Station",types:["Hill Station","Spiritual","Solo Travel"],image:"https://images.unsplash.com/photo-1605538032432-a9f0c8d9baac?w=600&q=70",budget:"₹5,000–13,000",budgetLevel:"₹5,000–15,000",temp:"15°C",weather:"❄️ Cool & Clear",weatherDetail:"Tibetan culture & peaks",score:9.3,crowd:"Medium",distance:480,tags:["McLeod Ganj","Dalai Lama","Triund Trek"],desc:"Home to the Dalai Lama and the Tibetan government-in-exile, Dharamshala is a spiritual hill retreat surrounded by dense cedar forests and the Dhauladhar range.",attractions:["Tsuglagkhang Complex (Dalai Lama Temple)","Bhagsunag Waterfall","Triund Hill Trek","Dharamshala Cricket Stadium"],food:["Tibetan Thukpa","Momos","Butter Tea","Thenthuk","Bhagsu Cake"],duration:"3–5 days",airport:"Gaggal Airport (15 km)",railway:"Pathankot Railway Station (85 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Trek to Triund requires advance planning. Heavy jackets required from Nov to Feb.",seasonal:"March–June & Oct–Dec"},
+  {id:30,name:"Jodhpur",state:"Rajasthan",category:"Historical",types:["Historical","Cultural","Romantic"],image:"https://images.unsplash.com/photo-1560938338-348df8522302?w=600&q=70",budget:"₹6,000–15,000",budgetLevel:"₹5,000–15,000",temp:"29°C",weather:"☀️ Dry & Sunny",weatherDetail:"Striking blue houses",score:9.1,crowd:"Medium",distance:600,tags:["Blue City","Mehrangarh Fort","Umaid Bhawan"],desc:"The famous 'Blue City' of Rajasthan, dominated by the massive Mehrangarh Fort towering over streets of sky-blue painted houses.",attractions:["Mehrangarh Fort","Jaswant Thada","Umaid Bhawan Palace","Ghanta Ghar (Clock Tower)","Kailana Lake"],food:["Makhaniya Lassi","Mahi Mawa Kachori","Pyaaz Kachori","Mirchi Bada"],duration:"2–3 days",airport:"Jodhpur Airport",railway:"Jodhpur Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Fort walls are steep. Keep water bottles and sunglasses on hand during daytime visits.",seasonal:"October–March"},
+  {id:31,name:"Dehradun",state:"Uttarakhand",category:"Hill Station",types:["Hill Station","Nature","Family"],image:"https://images.unsplash.com/photo-1595815771614-ade9d652a65d?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"22°C",weather:"🌤️ Pleasant",weatherDetail:"Clear mountain air",score:8.7,crowd:"Medium",distance:250,tags:["Valley","Robber's Cave","FRI"],desc:"The capital of Uttarakhand, Dehradun lies in the Doon Valley between the Himalayas and the Shivalik range, known for its scenic views, elite schools, and pleasant weather.",attractions:["Robber's Cave (Guchhupani)","Sahastradhara","Forest Research Institute (FRI)","Tapkeshwar Temple","Mindrolling Monastery"],food:["Kandalee ka Saag","Singori","Bun Tikki","Basmati Rice Dishes"],duration:"2–3 days",airport:"Jolly Grant Airport (25 km)",railway:"Dehradun Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry a light jacket for evenings. Sturdy walking shoes are helpful for caves.",seasonal:"March–June & Oct–Dec"},
+  {id:32,name:"Mussoorie",state:"Uttarakhand",category:"Hill Station",types:["Hill Station","Nature","Family"],image:"https://images.unsplash.com/photo-1626082895617-2c6de3476af7?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"16°C",weather:"☁️ Pleasant",weatherDetail:"Cool mountain breezes",score:9.1,crowd:"High",distance:280,tags:["Kempty Falls","Mall Road","Gun Hill"],desc:"The 'Queen of the Hills', Mussoorie is a charming colonial hill station offering stunning views of the Shivalik ranges and the Doon Valley.",attractions:["Kempty Falls","Lal Tibba","Gun Hill","Mall Road","Company Garden"],food:["Momos","Garhwali cuisine","Aloo ke Gutke","Local Bakery Goods"],duration:"2–4 days",airport:"Jolly Grant Airport (55 km)",railway:"Dehradun Railway Station (35 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Evenings can be chilly, so bring light woolens. Be prepared for crowds during weekends.",seasonal:"April–June & Sep–Nov"},
+  {id:33,name:"Haridwar",state:"Uttarakhand",category:"Spiritual",types:["Spiritual","Historical","Family"],image:"https://images.unsplash.com/photo-1612438214817-48f8c474e622?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"26°C",weather:"☀️ Warm",weatherDetail:"Humid & spiritually vibrant",score:9.0,crowd:"High",distance:220,tags:["Ganga Aarti","Har Ki Pauri","Temples"],desc:"One of the seven holiest places in Hinduism, Haridwar is where the Ganges exits the mountains and enters the plains. Famous for the spectacular Ganga Aarti at Har Ki Pauri.",attractions:["Har Ki Pauri","Mansa Devi Temple","Chandi Devi Temple","Daksheswara Mahadev Temple","Shanti Kunj"],food:["Kachori Sabzi","Aloo Puri","Rabri","Jalebi","Lassi"],duration:"1–2 days",airport:"Jolly Grant Airport (35 km)",railway:"Haridwar Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Respect local customs, dress modestly, and note that only vegetarian food and non-alcoholic drinks are available.",seasonal:"October–March"},
+  {id:34,name:"Auli",state:"Uttarakhand",category:"Adventure",types:["Adventure","Hill Station","Nature"],image:"https://images.unsplash.com/photo-1616088489020-f1a01b708d72?w=600&q=70",budget:"₹10,000–25,000",budgetLevel:"₹5,000–15,000",temp:"7°C",weather:"❄️ Cold",weatherDetail:"Snowy ski slopes",score:9.3,crowd:"Medium",distance:500,tags:["Skiing","Cable Car","Nanda Devi"],desc:"A premier ski destination in India, Auli is surrounded by coniferous forests and the majestic, snow-capped peaks of the Himalayas, including Nanda Devi.",attractions:["Auli Ropeway","Auli Artificial Lake","Gurso Bugyal","Joshimath","Kwani Bugyal"],food:["Garhwali Cuisine","Kachmauli","Singori","Bal Mithai"],duration:"3–5 days",airport:"Jolly Grant Airport (280 km)",railway:"Rishikesh Railway Station (250 km)",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Heavy winter clothing (parkas, thermal wear, gloves, snow boots) is essential for winter visits.",seasonal:"December–March"},
+  {id:35,name:"Jim Corbett",state:"Uttarakhand",category:"Wildlife",types:["Wildlife","Nature","Adventure"],image:"https://images.unsplash.com/photo-1615959189197-48400dc25411?w=600&q=70",budget:"₹8,000–22,000",budgetLevel:"₹5,000–15,000",temp:"24°C",weather:"🌤️ Pleasant",weatherDetail:"Forest canopy breeze",score:9.2,crowd:"Medium",distance:260,tags:["Tigers","Jungle Safari","Ramganga River"],desc:"India's oldest national park, Jim Corbett is famous for its rich wildlife, including the endangered Bengal tiger, wild elephants, and diverse bird species along the Ramganga River.",attractions:["Dhikala Zone Safari","Bijrani Zone Safari","Corbett Waterfall","Garjiya Devi Temple","Dhangarhi Museum"],food:["Kumaoni Thali","Bhatt ki Churkani","Local River Fish","Mandua Roti"],duration:"2–3 days",airport:"Pantnagar Airport (80 km)",railway:"Ramnagar Railway Station (12 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Book safaris and forest lodges months in advance. Wear earthy or green colors to blend into the forest.",seasonal:"November–May"},
+  {id:36,name:"Chopta",state:"Uttarakhand",category:"Nature",types:["Nature","Adventure","Solo Travel"],image:"https://images.unsplash.com/photo-1603566230489-d9d16a5d15ca?w=600&q=70",budget:"₹4,000–9,000",budgetLevel:"Under ₹5,000",temp:"12°C",weather:"❄️ Cool",weatherDetail:"Lush meadows & peak views",score:9.4,crowd:"Low",distance:400,tags:["Tungnath","Meadows","Chandrashila"],desc:"Often referred to as the 'Mini Switzerland of Uttarakhand', Chopta is an unspoiled scenic destination offering views of the majestic Himalayan ranges and trekking routes.",attractions:["Tungnath Temple","Chandrashila Peak","Deoria Tal","Chopta Meadows","Kanchula Kharak Sanctuary"],food:["Simple Maggi","Local Dal Chawal","Bal Mithai","Rhododendron Juice"],duration:"3–4 days",airport:"Jolly Grant Airport (220 km)",railway:"Rishikesh Railway Station (200 km)",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Electricity and network coverage are limited. Carry power banks, cash, and flashlights.",seasonal:"April–November"},
+  {id:37,name:"Valley of Flowers",state:"Uttarakhand",category:"Nature",types:["Nature","Adventure","Solo Travel"],image:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=70",budget:"₹8,000–18,000",budgetLevel:"₹5,000–15,000",temp:"15°C",weather:"🌧️ Misty & Rainy",weatherDetail:"Alpine meadows in bloom",score:9.6,crowd:"Low",distance:510,tags:["Alpine Flowers","UNESCO","Trekking"],desc:"A UNESCO World Heritage Site, this alpine valley comes alive with thousands of varieties of wildflowers in monsoon, set against snow-capped peaks.",attractions:["Valley of Flowers National Park","Hemkund Sahib","Ghangaria base camp","Govindghat","Pushpawati River"],food:["Khichdi","Local Pahari Dishes","Hot tea at Ghangaria"],duration:"4–6 days",airport:"Jolly Grant Airport (290 km)",railway:"Rishikesh Railway Station (270 km)",solo:"✅",couple:"⚠️",family:"❌",friends:"✅",packingNote:"High-quality rain gear and trekking poles are mandatory. Requires a 14km steep trek to reach.",seasonal:"July–September"},
+  {id:40,name:"Kedarnath",state:"Uttarakhand",category:"Spiritual",types:["Spiritual","Adventure","Solo Travel"],image:"https://images.unsplash.com/photo-1627894483216-2138af692e32?w=600&q=70",budget:"₹6,000–15,000",budgetLevel:"₹5,000–15,000",temp:"8°C",weather:"❄️ Cold & Clear",weatherDetail:"Majestic glacier background",score:9.8,crowd:"High",distance:450,tags:["Kedarnath Temple","Shiva","Trekking"],desc:"Perched at 3,583m in the Himalayas, Kedarnath houses one of the 12 sacred Jyotirlingas of Lord Shiva. It is reached via a stunning 16km trek from Gaurikund.",attractions:["Kedarnath Temple","Bhairav Temple","Vasuki Tal","Chorabari Lake","Gaurikund"],food:["Simple Vegetarian Meals","Pahadi Dal","Garam Chai & Paranthas"],duration:"3–4 days",airport:"Jolly Grant Airport (240 km)",railway:"Rishikesh Railway Station (220 km)",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Register online in advance. Temperature drops below freezing at night. Medical fitness is crucial.",seasonal:"May–June & September–November"},
+  {id:41,name:"Lansdowne",state:"Uttarakhand",category:"Relaxation",types:["Relaxation","Hill Station","Family"],image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"20°C",weather:"🌤️ Pleasant",weatherDetail:"Quiet pine forest walks",score:8.6,crowd:"Low",distance:250,tags:["Pine Forests","Quiet","Garhwal Rifles"],desc:"A quiet military hill station established during the British Raj, Lansdowne is pristine, crowd-free, and perfect for peaceful walks and unwinding in nature.",attractions:["Bhulla Lake","Tip N Top Viewpoint","St. John's Church","Darwan Singh Museum","Tarkeshwar Temple"],food:["Kalonji Pulao","Alu ke Gutke","Local Garhwali Dishes"],duration:"2 days",airport:"Jolly Grant Airport (115 km)",railway:"Kotdwar Railway Station (40 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Lansdowne is very clean and under army cantonment control. Respect littering regulations.",seasonal:"March–June & Sep–Nov"},
+  {id:42,name:"Ranikhet",state:"Uttarakhand",category:"Relaxation",types:["Relaxation","Hill Station","Family"],image:"https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"18°C",weather:"🌤️ Pleasant",weatherDetail:"Lush golf courses & orchards",score:8.8,crowd:"Low",distance:350,tags:["Golf Course","Apple Orchards","Himalayas"],desc:"The 'Queen's Meadow', Ranikhet is a peaceful Kumaoni hill town with tall pine trees, historic temples, and wide-open military golf courses looking out to the snow peaks.",attractions:["Ranikhet Golf Course","Chaubatia Orchards","Jhula Devi Temple","Kumaon Regimental Museum","Bhalu Dam"],food:["Bal Mithai","Singori","Local Fruits","Kumaoni Raita"],duration:"2–3 days",airport:"Pantnagar Airport (115 km)",railway:"Kathgodam Railway Station (80 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Enjoy the peaceful walks. Best views of Nanda Devi peak are visible on clear winter mornings.",seasonal:"March–June & September–November"},
+  {id:43,name:"Badrinath",state:"Uttarakhand",category:"Spiritual",types:["Spiritual","Historical","Family"],image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"10°C",weather:"❄️ Cold",weatherDetail:"Holy Alaknanda river breeze",score:9.5,crowd:"High",distance:520,tags:["Badrinath Temple","Vishnu","Mana Village"],desc:"Set along the Alaknanda River at 3,133m, Badrinath is a core dham of the Char Dham pilgrimage, dedicated to Lord Vishnu and flanked by Nar and Narayana mountain ranges.",attractions:["Badrinath Temple","Tapt Kund","Mana Village","Vasudhara Falls","Vyas Gufa"],food:["Pure Vegetarian Meals","Pahadi Khichdi","Alu Poori","Garam Chai"],duration:"3–4 days",airport:"Jolly Grant Airport (310 km)",railway:"Rishikesh Railway Station (290 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Tapt Kund thermal waters are hot. Respect religious bathing rituals. Mana village is just 3km away.",seasonal:"May–June & September–November"},
+  {id:44,name:"Kausani",state:"Uttarakhand",category:"Nature",types:["Nature","Hill Station","Relaxation"],image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"17°C",weather:"🌤️ Pleasant",weatherDetail:"300km view of Himalayan peaks",score:9.0,crowd:"Low",distance:410,tags:["Himalayan View","Anasakti Ashram","Tea Gardens"],desc:"Celebrated by Mahatma Gandhi as the 'Switzerland of India', Kausani is a tranquil hill station offering unmatched, wide views of Nanda Devi and Trishul peaks.",attractions:["Anasakti Ashram","Kausani Tea Estate","Rudradhari Falls","Baijnath Temple","Pant Gallery"],food:["Local Kumaoni Food","Bhatt ki Churkani","Freshly brewed tea"],duration:"2 days",airport:"Pantnagar Airport (170 km)",railway:"Kathgodam Railway Station (135 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Sunset and sunrise over the peaks are highlights. Carry binoculars.",seasonal:"April–June & September–November"},
+  {id:45,name:"Guwahati",state:"Assam",category:"Spiritual",types:["Spiritual","Historical","Nature"],image:"https://images.unsplash.com/photo-1596116301389-08a8d116c968?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"27°C",weather:"🌴 Humid",weatherDetail:"Tropical river breeze",score:8.9,crowd:"High",distance:1900,tags:["Kamakhya Temple","Brahmaputra","Cruises"],desc:"The gateway to Northeast India, Guwahati is a bustling city on the Brahmaputra River, famous for the ancient Kamakhya Temple and scenic river cruises.",attractions:["Kamakhya Temple","Umananda Island","Brahmaputra Cruise","Assam Museum","Kalakshetra"],food:["Masor Tenga","Khar","Pitha","Aloo Pitika"],duration:"2 days",airport:"LGBI Airport",railway:"Guwahati Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"friends",packingNote:"Dress modestly when visiting Kamakhya Temple. Evenings are pleasant for a sunset river cruise.",seasonal:"October–April"},
+  {id:46,name:"Majuli",state:"Assam",category:"Nature",types:["Nature","Cultural","Relaxation"],image:"https://images.unsplash.com/photo-1542401886-65d6c61db217?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"25°C",weather:"🌿 Humid",weatherDetail:"Peaceful river island breeze",score:9.3,crowd:"Low",distance:2000,tags:["River Island","Satras","Monk Dance"],desc:"The world's largest river island, Majuli is the cultural capital of Assam's Vaishnavite heritage, famous for its ancient Satras (monasteries), traditional masks, and pristine wetlands.",attractions:["Kamalabari Satra","Samaguri Satra","Garmur Satra","Tengapania","Sunset views"],food:["Apong (Rice Beer)","Purang Apin","Pamuk Fish","Local Organic Veggies"],duration:"2–3 days",airport:"Jorhat Airport (15 km + ferry)",railway:"Jorhat Railway Station",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Rent a bicycle or scooty to explore the island. Ferry timings are strict.",seasonal:"October–March"},
+  {id:47,name:"Manas National Park",state:"Assam",category:"Wildlife",types:["Wildlife","Nature","Adventure"],image:"https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600&q=70",budget:"₹8,000–18,000",budgetLevel:"₹5,000–15,000",temp:"24°C",weather:"🌤️ Pleasant",weatherDetail:"Tropical forest breeze",score:9.4,crowd:"Low",distance:1950,tags:["Golden Langur","Tigers","UNESCO"],desc:"A UNESCO World Heritage Site, Manas is a biosphere reserve famous for its unique biodiversity, including the rare golden langur, pygmy hog, wild water buffalo, and Bengal tigers.",attractions:["Jeep Safari","Elephant Safari","Manas River Rafting","Mathanguri","Bansbari Zone"],food:["Assamese Thali","Duck Meat Curry","Dhekia Xak","Pitha"],duration:"2–3 days",airport:"Guwahati Airport (140 km)",railway:"Barpeta Road Railway Station (22 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Binoculars are highly recommended for spotting birds and the elusive golden langur.",seasonal:"November–April"},
+  {id:48,name:"Haflong",state:"Assam",category:"Hill Station",types:["Hill Station","Nature","Relaxation"],image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"18°C",weather:"☁️ Pleasant",weatherDetail:"Cool & misty hills",score:8.8,crowd:"Low",distance:2100,tags:["Haflong Lake","Orchids","Jatinga"],desc:"Assam's only hill station, Haflong is a serene town surrounded by rolling hills, fast-flowing rivers, orchid gardens, and the mysterious bird-watching village of Jatinga.",attractions:["Haflong Lake","Hill Viewpoint","Jatinga","Maibang ruins","Panimoor Waterfalls"],food:["Tribal Dimasa Cuisine","Bamboo Shoot Dishes","Smoked Pork","Herbal Teas"],duration:"2–3 days",airport:"Silchar Airport (100 km)",railway:"New Haflong Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry light woolens for the evenings. Autumn fog brings the bird mystery.",seasonal:"October–April"},
+  {id:49,name:"Sivasagar",state:"Assam",category:"Historical",types:["Historical","Cultural","Family"],image:"https://images.unsplash.com/photo-1595908129746-57ca1a63dd4d?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"26°C",weather:"☀️ Sunny",weatherDetail:"Warm & historical heritage",score:9.0,crowd:"Medium",distance:2200,tags:["Ahom Dynasty","Rang Ghar","Temples"],desc:"The historical capital of the Ahom Kingdom, which ruled Assam for 600 years. Sivasagar is famous for its massive artificial tanks, sky-high temples, and unique brick palaces.",attractions:["Rang Ghar","Talatala Ghar","Kareng Ghar","Sivadol Temple","Joysagar Tank"],food:["Assamese Rice Cakes","Til Pitha","Gila Pitha","Khorika"],duration:"1–2 days",airport:"Jorhat Airport (60 km)",railway:"Simaluguri Junction (16 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Wear comfortable walking shoes to explore the palaces. Hire a local guide.",seasonal:"October–March"},
+  {id:50,name:"Tezpur",state:"Assam",category:"Historical",types:["Historical","Nature","Romantic"],image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600&q=70",budget:"₹4,000–9,000",budgetLevel:"Under ₹5,000",temp:"25°C",weather:"🌤️ Pleasant",weatherDetail:"Riverbanks & ancient gardens",score:8.7,crowd:"Medium",distance:1950,tags:["City of Love","Agnigarh","Brahmaputra Views"],desc:"Known as the 'Cultural Capital of Assam' and the 'City of Love' based on the mythological romance of Usha and Aniruddha. Tezpur is a green, clean city on the banks of the Brahmaputra.",attractions:["Agnigarh Hill","Cole Park","Mahabhairab Temple","Kolia Bhomora Bridge","Da-Parbatia Gate"],food:["Assamese fish curry","Khorisa","Local sweets"],duration:"2 days",airport:"Tezpur Airport / Guwahati Airport",railway:"Dekargaon Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Walk up Agnigarh Hill at sunset for a beautiful view of the river and the city.",seasonal:"October–March"},
+  {id:51,name:"Pobitora Sanctuary",state:"Assam",category:"Wildlife",types:["Wildlife","Nature","Adventure"],image:"https://images.unsplash.com/photo-1602491453977-63a33a51eae6?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"26°C",weather:"🌿 Warm",weatherDetail:"Dense grasslands & wetlands",score:9.1,crowd:"Medium",distance:1850,tags:["One-Horned Rhino","Elephant Safari","Grasslands"],desc:"Pobitora has the highest density of the Indian One-Horned Rhinoceros in the world. It is a compact sanctuary consisting of grasslands and water bodies, very close to Guwahati.",attractions:["Elephant Safari","Jeep Safari","Haduk Hanging Bridge","Bird Watching","Garanga Beel"],food:["Pitha","Assamese Thali","Luchi Sabzi"],duration:"1 day",airport:"Guwahati Airport (65 km)",railway:"Guwahati Railway Station (45 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"An excellent day-trip from Guwahati. Elephant safaris are popular and start early.",seasonal:"November–April"},
+  {id:52,name:"Delhi",state:"Delhi",category:"Historical",types:["Historical","Spiritual","Family"],image:"https://images.unsplash.com/photo-1587135941948-670b381f08ec?w=600&q=70",budget:"₹4,000–12,000",budgetLevel:"Under ₹5,000",temp:"30°C",weather:"☀️ Sunny",weatherDetail:"Vibrant city vibes",score:9.0,crowd:"High",distance:0,tags:["Red Fort","Qutub Minar","India Gate"],desc:"India's capital territory, Delhi is a massive metropolitan area in the country's north, merging the deep Mughal heritage of Old Delhi with the grand colonial architecture of New Delhi.",attractions:["Red Fort","Qutub Minar","India Gate","Humayun's Tomb","Lotus Temple","Akshardham Temple"],food:["Chole Bhature","Paranthas of Gali Paranthe Wali","Butter Chicken","Dahi Bhalla"],duration:"2–4 days",airport:"Indira Gandhi International Airport",railway:"New Delhi Railway Station",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Extremely hot in summer (May-June) and cold in winter (Dec-Jan). Dress comfortably and carry cash for local street markets.",seasonal:"October–March"},
+  {id:53,name:"Mumbai",state:"Maharashtra",category:"Historical",types:["Historical","Beach","Relaxation"],image:"https://images.unsplash.com/photo-1562670222-1d54238c3539?w=600&q=70",budget:"₹6,000–18,000",budgetLevel:"₹5,000–15,000",temp:"28°C",weather:"🌊 Coastal Warm",weatherDetail:"Breezy and humid",score:9.3,crowd:"High",distance:1400,tags:["Gateway of India","Marine Drive","Bollywood"],desc:"India's financial capital and the city of dreams. Mumbai is a vibrant, fast-paced seaside metropolis famous for its colonial buildings, Marine Drive sunsets, and the Bollywood film industry.",attractions:["Gateway of India","Marine Drive","Elephanta Caves","Chhatrapati Shivaji Terminus","Juhu Beach","Colaba Causeway"],food:["Vada Pav","Pav Bhaji","Bhel Puri","Bombay Sandwich","Irani Chai"],duration:"3–5 days",airport:"Chhatrapati Shivaji Maharaj International Airport",railway:"Mumbai Central / CSMT",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Carry an umbrella if visiting during the monsoon (June-September). Wear light cotton clothes year-round.",seasonal:"October–March"},
+  {id:54,name:"Bodh Gaya",state:"Bihar",category:"Spiritual",types:["Spiritual","Historical","Cultural"],image:"https://images.unsplash.com/photo-1596116301389-08a8d116c968?w=600&q=70",budget:"₹4,000–9,000",budgetLevel:"Under ₹5,000",temp:"25°C",weather:"🌤️ Pleasant",weatherDetail:"Peaceful & meditative",score:9.4,crowd:"Medium",distance:990,tags:["Mahabodhi Temple","Bodhi Tree","Buddha"],desc:"The place where Prince Siddhartha attained enlightenment under the sacred Bodhi Tree and became Lord Buddha. It is one of the most sacred pilgrimage sites in the world.",attractions:["Mahabodhi Temple Complex","Great Buddha Statue","Bodhi Tree","Thai Monastery","Royal Bhutan Monastery"],food:["Litti Chokha","Anarsa","Sattu Parantha","Tilkut"],duration:"2 days",airport:"Gaya Airport (12 km) / Patna Airport (115 km)",railway:"Gaya Junction (15 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Dress respectfully and remove footwear before entering temple complexes. Perfect for peace-seekers.",seasonal:"October–March"},
+  {id:55,name:"Nalanda",state:"Bihar",category:"Historical",types:["Historical","Spiritual","Solo Travel"],image:"https://images.unsplash.com/photo-1600100397608-f010e42ec9fb?w=600&q=70",budget:"₹3,000–7,000",budgetLevel:"Under ₹5,000",temp:"26°C",weather:"☀️ Warm",weatherDetail:"Dry & historical heritage",score:9.1,crowd:"Low",distance:1010,tags:["Ancient Ruins","University","UNESCO"],desc:"A UNESCO World Heritage Site, Nalanda features the red-brick ruins of the world's first residential university, which thrived from the 5th century CE to 1200 CE, drawing scholars from across Asia.",attractions:["Nalanda University Ruins","Nalanda Archaeological Museum","Hiuen Tsang Memorial Hall","Kundalpur","Rajgir Hot Springs"],food:["Khaja (famous sweet of Silao)","Litti Chokha","Pedas"],duration:"1–2 days",airport:"Patna Airport (85 km)",railway:"Rajgir Railway Station (12 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Hire an official local guide at the ruins entrance to understand the layout and history of this massive educational complex.",seasonal:"October–March"},
+  {id:56,name:"Wayanad",state:"Kerala",category:"Hill Station",types:["Hill Station","Nature","Adventure"],image:"https://images.unsplash.com/photo-1593693411515-c202e974eb8f?w=600&q=70",budget:"₹5,000–13,000",budgetLevel:"₹5,000–15,000",temp:"21°C",weather:"🌿 Misty",weatherDetail:"Cool mountain heights",score:9.1,crowd:"Medium",distance:1900,tags:["Edakkal Caves","Banasura Sagar","Waterfalls"],desc:"Nestled in the Western Ghats, Wayanad is a lush spice haven of waterfalls, historical caves, coffee plantations, and wildlife sanctuaries.",attractions:["Banasura Sagar Dam","Edakkal Caves","Chembra Peak","Pookode Lake","Soochipara Waterfalls"],food:["Malabar Biryani","Pathiri","Neypathiri","Kadala Curry","Toddy Shop Delicacies"],duration:"3–4 days",airport:"Calicut International Airport (65 km)",railway:"Kozhikode Railway Station (70 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Wear trekking shoes with good grip. Leeches are common in forests during monsoon. Carry umbrellas.",seasonal:"October–May"},
+  {id:57,name:"Varkala",state:"Kerala",category:"Beach",types:["Beach","Relaxation","Solo Travel"],image:"https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"₹5,000–15,000",temp:"29°C",weather:"🌊 Coastal Sunny",weatherDetail:"Cliff sunsets & ocean breeze",score:9.4,crowd:"Low",distance:2200,tags:["Cliffs","Beaches","Surfing"],desc:"Famous for its unique red cliffs adjacent to the Arabian Sea, Varkala is a bohemian beach town offering surfing, yoga, and quiet sunset walks along the cliff path.",attractions:["Papanasam Beach","Varkala Cliff","Janardhana Swami Temple","Kappil Beach","Anjengo Fort"],food:["Fresh Grilled Fish","Appam with Stew","Smoothies","Continental breakfasts"],duration:"2–4 days",airport:"Trivandrum International Airport (45 km)",railway:"Varkala Sivagiri Railway Station",solo:"✅",couple:"✅",family:"⚠️",friends:"✅",packingNote:"Excellent place for surfing. Cliff paths can be dark at night, so carry a light. Enjoy sunset dining.",seasonal:"November–March"},
+  {id:58,name:"Kochi",state:"Kerala",category:"Historical",types:["Historical","Cultural","Relaxation"],image:"https://images.unsplash.com/photo-1590053416248-cb86b77ad2ba?w=600&q=70",budget:"₹5,000–14,000",budgetLevel:"₹5,000–15,000",temp:"28°C",weather:"🌴 Humid",weatherDetail:"Warm coastal harbor",score:9.0,crowd:"Medium",distance:2100,tags:["Chinese Fishing Nets","Fort Kochi","Spice Market"],desc:"The 'Queen of the Arabian Sea', Kochi is a historic port city blending Portuguese, Dutch, British, and ancient spice-trading influences with serene backwaters.",attractions:["Chinese Fishing Nets","Fort Kochi","Mattancherry Palace","Paradesi Synagogue","St. Francis Church"],food:["Karimeen Pollichathu","Kerala Parotta with beef fry","Banana Fritters","Toddy"],duration:"2–3 days",airport:"Cochin International Airport",railway:"Ernakulam Junction / Town",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Fort Kochi is very walkable. Wear breezy cotton clothes and carry a sun hat.",seasonal:"October–April"},
+  {id:59,name:"Bengaluru",state:"Karnataka",category:"Relaxation",types:["Relaxation","Historical","Friends"],image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=70",budget:"₹5,000–15,000",budgetLevel:"₹5,000–15,000",temp:"22°C",weather:"🌤️ Pleasant",weatherDetail:"Cool year-round breeze",score:8.8,crowd:"High",distance:2000,tags:["Garden City","Microbreweries","Bangalore Palace"],desc:"The 'Silicon Valley of India' and 'Garden City', Bengaluru is celebrated for its glorious parks, Victorian-era architecture, cool climate, and vibrant pub and café culture.",attractions:["Bangalore Palace","Lalbagh Botanical Garden","Cubbon Park","Tipu Sultan's Palace","Bannerghatta Park"],food:["Masala Dosa at Vidyarthi Bhavan","Filter Coffee","Craft Beers","Idli Sambhar"],duration:"2–3 days",airport:"Kempegowda International Airport",railway:"KSR Bengaluru City Junction",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Bengaluru enjoys pleasant weather year-round, but keep a light sweater or jacket for evenings and breezy days.",seasonal:"September–March"},
+  {id:60,name:"Gulmarg",state:"Jammu & Kashmir",category:"Adventure",types:["Adventure","Hill Station","Nature"],image:"https://images.unsplash.com/photo-1589136777351-fdc9c9c853be?w=600&q=70",budget:"₹8,000–22,000",budgetLevel:"₹5,000–15,000",temp:"8°C",weather:"❄️ Cold",weatherDetail:"Snowy & crisp alpine air",score:9.6,crowd:"Medium",distance:850,tags:["Skiing","Gondola Ride","Snowfields"],desc:"Known as the Meadow of Flowers, Gulmarg is a premier ski resort and hill station in India. It features the world's second-highest cable car (Gondola) and spectacular snow-covered peaks.",attractions:["Gulmarg Gondola","Alpathar Lake","Gulmarg Golf Course","St. Mary's Church","Strawberry Valley"],food:["Wazwan","Kahwa","Rogan Josh","Sheer Chai"],duration:"2–4 days",airport:"Srinagar Airport (56 km)",railway:"Jammu Tawi Railway Station (290 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Winter temperatures can drop below freezing. Pack heavy thermals, down jackets, gloves, and snow boots. Sunglasses are key for snow glare.",seasonal:"December–March"},
+  {id:61,name:"Pahalgam",state:"Jammu & Kashmir",category:"Hill Station",types:["Hill Station","Nature","Relaxation"],image:"https://images.unsplash.com/photo-1616388969587-8196f32388b4?w=600&q=70",budget:"₹7,000–20,000",budgetLevel:"₹5,000–15,000",temp:"15°C",weather:"🌤️ Pleasant",weatherDetail:"Cool pine forest breeze",score:9.5,crowd:"Medium",distance:820,tags:["Lidder River","Pine Forests","Trekking"],desc:"The 'Valley of Shepherds', Pahalgam is a scenic hill town situated along the Lidder River. It serves as the starting point for the famous Amarnath Yatra and is renowned for its lush meadows and coniferous forests.",attractions:["Betaab Valley","Aru Valley","Baisaran Meadow","Lidder River","Sheshnag Lake"],food:["Muj Gaad","Kahwa","Rogan Josh","Matsgand"],duration:"3–5 days",airport:"Srinagar Airport (90 km)",railway:"Jammu Tawi Railway Station (250 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Evenings are cold. Bring light woolens for summer and heavy layers for autumn/winter. Carry waterproof gear.",seasonal:"April–October"},
+  {id:62,name:"Sonamarg",state:"Jammu & Kashmir",category:"Nature",types:["Nature","Adventure","Hill Station"],image:"https://images.unsplash.com/photo-1590053416248-cb86b77ad2ba?w=600&q=70",budget:"₹6,000–18,000",budgetLevel:"₹5,000–15,000",temp:"12°C",weather:"❄️ Cool",weatherDetail:"Glacier breeze & clear skies",score:9.4,crowd:"Low",distance:880,tags:["Thajiwas Glacier","Alpine Lakes","Trekking"],desc:"The 'Meadow of Gold', Sonamarg is surrounded by majestic Himalayan glaciers and alpine lakes. Located on the Sindh River, it is the gateway to Ladakh and offers stunning camping and trekking trails.",attractions:["Thajiwas Glacier","Zoji La Pass","Nilagrad River","Gangabal Lake","Krishnasar Lake"],food:["Syoon Olav","Kahwa","Roti","Wazwan"],duration:"2–3 days",airport:"Srinagar Airport (80 km)",railway:"Jammu Tawi Railway Station (320 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Can be very cold even in summer due to glacier proximity. Carry jackets and thermals. Roads can close in peak winter due to heavy snow.",seasonal:"April–October"},
+  {id:63,name:"Doodhpathri",state:"Jammu & Kashmir",category:"Nature",types:["Nature","Relaxation","Hill Station"],image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"16°C",weather:"🌤️ Pleasant",weatherDetail:"Lush pastures & cold streams",score:9.1,crowd:"Low",distance:830,tags:["Meadows","Shaliganga River","Quiet"],desc:"The 'Valley of Milk', Doodhpathri is an unexplored alpine meadow where the flowing water looks like milk. It is a peaceful forest clearing surrounded by pine and fir trees.",attractions:["Shaliganga River","Tangnar","Mujpathri","Doodhpathri Meadows","Yusmarg (nearby)"],food:["Kahwa","Local Maize Roti","Butter Tea","Kashmiri Kebabs"],duration:"1–2 days",airport:"Srinagar Airport (42 km)",railway:"Jammu Tawi Railway Station (290 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"An ideal day-trip destination with minimal commercialization. Carry your own food, water, and warm jackets.",seasonal:"May–September"},
+  {id:64,name:"Yusmarg",state:"Jammu & Kashmir",category:"Relaxation",types:["Relaxation","Nature","Hill Station"],image:"https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"15°C",weather:"🌤️ Pleasant",weatherDetail:"Tranquil pine forest air",score:9.0,crowd:"Low",distance:840,tags:["Pastures","Doodh Ganga","Pine Forests"],desc:"Commonly referred to as the 'Meadow of Jesus', Yusmarg is a quiet alpine meadow surrounded by snow-capped peaks. Famous for its pristine forests and the rushing Doodh Ganga River.",attractions:["Doodh Ganga River","Nilnag Lake","Sang-e-Safed Valley","Meadows","Charar-e-Sharief"],food:["Kahwa","Kashmiri Pulao","Nadru Yakhni"],duration:"1–2 days",airport:"Srinagar Airport (47 km)",railway:"Jammu Tawi Railway Station (270 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Very quiet and pristine. Limited hotels. Bring a light jacket and comfortable trekking shoes.",seasonal:"May–September"},
+  {id:65,name:"Dachigam National Park",state:"Jammu & Kashmir",category:"Wildlife",types:["Wildlife","Nature","Adventure"],image:"https://images.unsplash.com/photo-1615959189197-48400dc25411?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"17°C",weather:"🌤️ Pleasant",weatherDetail:"Dense forest shade",score:9.2,crowd:"Low",distance:815,tags:["Hangul Deer","Leopards","Nature Reserve"],desc:"Home to the critically endangered Hangul (Kashmir Stag), Dachigam is a beautiful protected forest that stretches across the mountains near Srinagar. It offers incredible biodiversity and peaceful walks.",attractions:["Hangul Conservation Area","Dachigam Sanctuary Walk","Sangargulu Meadow","Trout Hatchery","Harwan Garden (nearby)"],food:["Wazwan","Kahwa","Local Snacks"],duration:"1 day",airport:"Srinagar Airport (22 km)",railway:"Jammu Tawi Railway Station (290 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Requires entry permits in advance from the wildlife department. Wear camouflage colors and sturdy hiking boots.",seasonal:"May–October"},
+  {id:66,name:"Wular Lake",state:"Jammu & Kashmir",category:"Nature",types:["Nature","Relaxation","Family"],image:"https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=600&q=70",budget:"₹3,000–8,000",budgetLevel:"Under ₹5,000",temp:"18°C",weather:"🌤️ Pleasant",weatherDetail:"Cool lake breeze",score:8.7,crowd:"Low",distance:835,tags:["Freshwater Lake","Boating","Bird Watching"],desc:"One of the largest freshwater lakes in Asia, Wular Lake is surrounded by mountains and boasts rich fish and bird populations. It is a peaceful place for boating and viewing migratory birds.",attractions:["Boating on Wular Lake","Zainul Lank Island","Watlab Viewpoint","Sopore Town","Bird Sanctuary"],food:["Nadru Monji","Fried Fish","Kahwa"],duration:"1 day",airport:"Srinagar Airport (50 km)",railway:"Jammu Tawi Railway Station (310 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Best visited as a day trip from Srinagar. Bring sunscreen, binoculars, and a camera for bird watching.",seasonal:"September–March"},
+  {id:67,name:"Betaab Valley",state:"Jammu & Kashmir",category:"Romantic",types:["Romantic","Nature","Hill Station"],image:"https://images.unsplash.com/photo-1566228015668-4c45dbc4e2f5?w=600&q=70",budget:"₹4,000–10,000",budgetLevel:"Under ₹5,000",temp:"15°C",weather:"🌤️ Pleasant",weatherDetail:"Cool mountain stream air",score:9.4,crowd:"Medium",distance:825,tags:["Meadows","Film Shooting","Lidder River"],desc:"Named after the Bollywood film 'Betaab', this breathtaking valley in Pahalgam is framed by snow-covered peaks, dense pine forests, and the crystal-clear streams of the Lidder River.",attractions:["Betaab Valley Gardens","Lidder River Picnic Spots","Trekking Trails","Aru Valley (nearby)","Chandanwari"],food:["Kahwa","Kashmiri Pulao","Nadru Chips"],duration:"1 day",airport:"Srinagar Airport (95 km)",railway:"Jammu Tawi Railway Station (255 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"A popular spot for photography. Carry a jacket as it gets breezy, and some snacks for a picnic.",seasonal:"April–October"},
+  {id:68,name:"Aru Valley",state:"Jammu & Kashmir",category:"Adventure",types:["Adventure","Nature","Hill Station"],image:"https://images.unsplash.com/photo-1626082895617-2c6de3476af7?w=600&q=70",budget:"₹5,000–12,000",budgetLevel:"Under ₹5,000",temp:"14°C",weather:"☁️ Pleasant",weatherDetail:"Fresh alpine valley air",score:9.5,crowd:"Low",distance:832,tags:["Trekking","Meadows","Horse Riding"],desc:"A scenic valley and tourist village in Pahalgam, Aru Valley is the starting point for trekking to Kolahoi Glacier and Tarsar Lake. Famous for its scenic meadows and peaceful horse rides.",attractions:["Aru Village Meadows","Kolahoi Glacier Trek Base","Tarsar-Marsar Trek Base","Liddervat","Aru River"],food:["Local tea","Kahwa","Roti","Wazwan"],duration:"1–2 days",airport:"Srinagar Airport (102 km)",railway:"Jammu Tawi Railway Station (262 km)",solo:"✅",couple:"✅",family:"✅",friends:"✅",packingNote:"Highly recommended for trekking enthusiasts. Pack proper trekking boots, thermal wear, and a rain jacket.",seasonal:"May–September"}
+];
+
+// ===== QUIZ =====
+const questions = [
+  {id:1,q:"What type of trip are you looking for?",hint:"Select all that apply",type:"multi",options:[{emoji:"🧗",label:"Adventure"},{emoji:"🌿",label:"Nature"},{emoji:"🧘",label:"Relaxation"},{emoji:"⛰️",label:"Hill Station"},{emoji:"🏖️",label:"Beach"},{emoji:"🏛️",label:"Historical"},{emoji:"🙏",label:"Spiritual"},{emoji:"🐯",label:"Wildlife"},{emoji:"👨‍👩‍👧",label:"Family"},{emoji:"🚀",label:"Solo Travel"},{emoji:"❤️",label:"Romantic"}]},
+  {id:2,q:"What is your budget?",hint:"Per person, excluding airfare",type:"single",options:[{emoji:"💰",label:"Under ₹5,000"},{emoji:"💳",label:"₹5,000–15,000"},{emoji:"🏦",label:"₹15,000–30,000"},{emoji:"💎",label:"₹30,000+"}]},
+  {id:3,q:"How many days do you have?",hint:"For the entire trip",type:"single",options:[{emoji:"🌙",label:"1–2 days"},{emoji:"📅",label:"3–5 days"},{emoji:"🗓️",label:"6–10 days"},{emoji:"✈️",label:"10+ days"}]},
+  {id:4,q:"What weather do you prefer?",hint:"At your destination",type:"single",options:[{emoji:"❄️",label:"Cold"},{emoji:"🌤️",label:"Pleasant"},{emoji:"☀️",label:"Warm"},{emoji:"🌧️",label:"Rainy"},{emoji:"🌈",label:"Any"}]},
+  {id:5,q:"Who are you travelling with?",hint:"Your travel companions",type:"single",options:[{emoji:"🚶",label:"Solo"},{emoji:"👫",label:"Partner"},{emoji:"👥",label:"Friends"},{emoji:"👨‍👩‍👧",label:"Family"}]},
+  {id:6,q:"Which city are you travelling from?",hint:"We'll calculate distance and travel time",type:"text",placeholder:"e.g. Delhi, Mumbai, Bangalore..."},
+  {id:7,q:"Do you prefer?",hint:"Your vibe for this trip",type:"single",options:[{emoji:"🌟",label:"Popular destinations"},{emoji:"💎",label:"Hidden gems"},{emoji:"🎲",label:"Either"}]},
+];
+
+let quizAnswers = {};
+let quizStep = 0;
+let currentCategory = 'all';
+let currentState = 'all';
+
+function startQuiz(){
+  showPage('plan');
+  quizStep = 0;
+  quizAnswers = {};
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const q = questions[quizStep];
+  const progress = ((quizStep+1)/questions.length)*100;
+  document.getElementById('quizProgress').style.width = progress+'%';
+  
+  let optionsHTML = '';
+  if(q.type==='text'){
+    optionsHTML = `<input class="quiz-input" type="text" id="textAnswer" placeholder="${q.placeholder}" value="${quizAnswers[q.id]||''}" onkeydown="if(event.key==='Enter')nextStep()">`;
+  } else {
+    const cur = quizAnswers[q.id] || (q.type==='multi'?[]:'');
+    optionsHTML = `<div class="options-grid">`;
+    q.options.forEach(o=>{
+      const sel = q.type==='multi' ? cur.includes(o.label) : cur===o.label;
+      // Escaping quotes inside the onclick to prevent syntax breakages
+      const escapedLabel = o.label.replace(/'/g, "\\'");
+      optionsHTML += `<div class="option-card ${sel?'selected':''}" onclick="selectOption('${escapedLabel}', ${q.type==='multi'})">
+        <div class="option-icon">${o.emoji}</div>
+        <div class="option-label">${o.label}</div>
+      </div>`;
+    });
+    optionsHTML += `</div>`;
+  }
+  
+  document.getElementById('quizBody').innerHTML = `
+    <div class="quiz-step-label">Question ${quizStep+1} of ${questions.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-hint">${q.hint}</div>
+    ${optionsHTML}
+    <div class="quiz-nav">
+      <button class="btn-back" onclick="prevStep()" ${quizStep===0?'style="visibility:hidden"':''}>← Back</button>
+      <button class="btn-next" onclick="nextStep()">${quizStep===questions.length-1?'✨ Find My Destinations':'Next →'}</button>
+    </div>
+  `;
+}
+
+function selectOption(label,isMulti){
+  const q = questions[quizStep];
+  if(isMulti){
+    if(!quizAnswers[q.id]) quizAnswers[q.id]=[];
+    const idx = quizAnswers[q.id].indexOf(label);
+    if(idx>-1) quizAnswers[q.id].splice(idx,1);
+    else quizAnswers[q.id].push(label);
+  } else {
+    quizAnswers[q.id] = label;
+  }
+  renderQuiz();
+}
+
+function nextStep(){
+  const q = questions[quizStep];
+  if(q.type==='text'){
+    quizAnswers[q.id] = document.getElementById('textAnswer')?.value || '';
+  }
+  if(quizStep===questions.length-1){
+    generateResults();
+  } else {
+    quizStep++;
+    renderQuiz();
+  }
+}
+
+function prevStep(){
+  if(quizStep>0){quizStep--;renderQuiz();}
+}
+
+function generateResults(){
+  showPage('results');
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:80px 20px">
+    <div class="spinner" style="margin:0 auto 20px"></div>
+    <div style="font-size:16px;color:var(--text-secondary)">Tripzo AI is matching your preferences...</div>
+  </div>`;
+  
+  const types = quizAnswers[1] || [];
+  const budget = quizAnswers[2] || '';
+  const days = quizAnswers[3] || '';
+  const weather = quizAnswers[4] || '';
+  const companion = quizAnswers[5] || '';
+  const city = quizAnswers[6] || 'Delhi';
+  
+  let scored = destinations.map(d=>{
+    let score = 0;
+    types.forEach(t=>{ if(d.types.includes(t)) score+=3; });
+    if(budget && d.budgetLevel===budget) score+=2;
+    if(weather==='Cold' && (d.temp.includes('8')||d.temp.includes('12')||d.temp.includes('13')||d.temp.includes('14')||d.temp.includes('15')||d.temp.includes('16')||d.temp.includes('17')||d.temp.includes('18'))) score+=1;
+    if(weather==='Warm' && (d.temp.includes('27')||d.temp.includes('28')||d.temp.includes('29')||d.temp.includes('30')||d.temp.includes('31')||d.temp.includes('32'))) score+=1;
+    if(weather==='Pleasant' && (d.temp.includes('18')||d.temp.includes('14')||d.temp.includes('20')||d.temp.includes('22')||d.temp.includes('24'))) score+=1;
+    score += Math.random()*0.5;
+    return {...d, matchScore:Math.min(99,Math.round(60+score*5))};
+  });
+  scored.sort((a,b)=>b.matchScore-a.matchScore);
+  
+  setTimeout(()=>{
+    const top = scored.slice(0,6);
+    document.getElementById('resultTitle').textContent = `Perfect matches starting from ${city}`;
+    document.getElementById('resultSub').textContent = `Found ${top.length} destinations matching your ${types.length>0?types.join(', '):'travel'} style`;
+    grid.innerHTML = '';
+    top.forEach((d,i)=>{
+      const why = getWhyText(d,types,budget,companion);
+      grid.appendChild(createCard(d,why,d.matchScore));
+    });
+  },1800);
+}
+
+function getWhyText(d,types,budget,companion){
+  const matches = d.types.filter(t=>types.includes(t));
+  if(matches.length>0) return `Matches your ${matches.join(' & ')} preferences. Perfect ${d.temp} weather and ${d.crowd.toLowerCase()} crowds.`;
+  return `A spectacular getaway with comfortable ${d.temp} weather and beautiful tourist landmarks.`;
+}
+
+// ===== CARDS =====
+function createCard(d, matchReason, matchPct){
+  const card = document.createElement('div');
+  card.className = 'dest-card';
+  card.innerHTML = `
+    <div class="dest-img-wrap">
+      <img class="dest-img" src="${d.image}" alt="${d.name}" loading="lazy">
+      <div class="dest-img-overlay"></div>
+      <div class="dest-badges">
+        <span class="badge badge-white">${d.category}</span>
+        ${matchPct?`<span class="badge badge-blue">AI ${matchPct}% Match</span>`:''}
+      </div>
+      <div class="dest-score"><span class="score-star">★</span>${d.score}</div>
+    </div>
+    <div class="dest-body">
+      <div class="dest-name">${d.name}</div>
+      <div class="dest-state">📍 ${d.state}</div>
+      <div class="dest-tags">${d.tags.slice(0,3).map(t=>`<span class="dest-tag">${t}</span>`).join('')}</div>
+      <div class="dest-meta">
+        <div class="dest-weather">${d.weather} ${d.temp}</div>
+        <div class="dest-budget">${d.budget}</div>
+      </div>
+      ${matchReason?`<div class="dest-match"><strong>Why you'll love it:</strong> ${matchReason}</div>`:''}
+    </div>
+  `;
+  card.onclick = ()=>openModal(d);
+  return card;
+}
+
+function renderDestinations(list){
+  const grid = document.getElementById('destinationsGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+  list.forEach(d=>grid.appendChild(createCard(d)));
+}
+
+function filterCategory(cat){
+  currentCategory = cat;
+  document.querySelectorAll('#catScroll .cat-pill').forEach(p=>{
+    const text = p.textContent.trim().toLowerCase();
+    if (cat === 'all') {
+      p.classList.toggle('active', text.includes('all'));
+    } else {
+      p.classList.toggle('active', text.includes(cat.toLowerCase()));
+    }
+  });
+  filterDestinations();
+}
+
+function filterState(state, btn){
+  currentState = state;
+  document.querySelectorAll('#stateScroll .cat-pill').forEach(p=>{
+    p.classList.toggle('active', p === btn);
+  });
+  filterDestinations();
+}
+
+function filterDestinations(){
+  let filtered = destinations;
+  if (currentCategory !== 'all') {
+    filtered = filtered.filter(d => d.types.includes(currentCategory) || d.category === currentCategory);
+  }
+  if (currentState !== 'all') {
+    filtered = filtered.filter(d => d.state === currentState);
+  }
+  
+  let tagText = '';
+  if (currentState !== 'all' && currentCategory !== 'all') {
+    tagText = `${currentCategory} in ${currentState}`;
+  } else if (currentState !== 'all') {
+    tagText = `${currentState} Destinations`;
+  } else if (currentCategory !== 'all') {
+    tagText = `${currentCategory} Destinations`;
+  } else {
+    tagText = 'Featured Destinations';
+  }
+  
+  const destTag = document.getElementById('destTag');
+  if (destTag) destTag.textContent = tagText;
+  
+  renderDestinations(filtered);
+}
+
+function filterSearch(val){
+  if(!val.trim()){renderDestinations(destinations);return;}
+  const q = val.toLowerCase();
+  const filtered = destinations.filter(d=>d.name.toLowerCase().includes(q)||d.state.toLowerCase().includes(q)||d.tags.some(t=>t.toLowerCase().includes(q))||d.types.some(t=>t.toLowerCase().includes(q)));
+  renderDestinations(filtered);
+}
+
+function handleSearch(){
+  const val = document.getElementById('searchInput')?.value||'';
+  filterSearch(val);
+  showPage('discover');
+  // Smoothly scroll down to results section instead of remaining at the top
+  setTimeout(() => {
+    const grid = document.getElementById('destinationsGrid');
+    if(grid) {
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 120);
+}
+
+// ===== MODAL =====
+let currentDest = null;
+function openModal(d){
+  currentDest = d;
+  document.getElementById('modalHeroImg').src = d.image;
+  document.getElementById('modalName').textContent = d.name;
+  document.getElementById('modalState').textContent = `📍 ${d.state}  •  ${d.temp} ${d.weather}  •  Rating: ${d.score}/10`;
+  renderTab('overview',d);
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(e){if(e.target.id==='modalOverlay')closeModalDirect();}
+function closeModalDirect(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['overview','weather','packing','itinerary'].forEach(t=>{
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display = t===tab?'':'none';
+  });
+  if(currentDest) renderTab(tab,currentDest);
+}
+
+function renderTab(tab,d){
+  if(tab==='overview'){
+    document.getElementById('tabOverview').innerHTML = `
+      <p class="modal-desc">${d.desc}</p>
+      <div class="modal-grid">
+        <div>
+          <div class="modal-section-title">🏆 Top Attractions</div>
+          <div class="attractions-list">${d.attractions.map(a=>`<div class="attraction-item"><div class="attraction-dot"></div>${a}</div>`).join('')}</div>
+        </div>
+        <div>
+          <div class="modal-section-title">ℹ️ Quick Info</div>
+          <div class="info-row"><span class="info-label">Duration</span><span class="info-value">${d.duration}</span></div>
+          <div class="info-row"><span class="info-label">Budget</span><span class="info-value">${d.budget}</span></div>
+          <div class="info-row"><span class="info-label">Crowd</span><span class="info-value">${d.crowd}</span></div>
+          <div class="info-row"><span class="info-label">Best Time</span><span class="info-value">${d.seasonal}</span></div>
+          <div class="info-row"><span class="info-label">Nearest Airport</span><span class="info-value">${d.airport}</span></div>
+          <div style="margin-top:20px">
+            <div class="modal-section-title">🍽️ Must-Try Food</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">${d.food.map(f=>`<span class="dest-tag">${f}</span>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px">
+        <div style="text-align:center;background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px;font-size:12px;"><div style="font-size:20px;margin-bottom:6px">🚶</div>Solo ${d.solo}</div>
+        <div style="text-align:center;background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px;font-size:12px;"><div style="font-size:20px;margin-bottom:6px">❤️</div>Couple ${d.couple}</div>
+        <div style="text-align:center;background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px;font-size:12px;"><div style="font-size:20px;margin-bottom:6px">👨‍👩‍👧</div>Family ${d.family}</div>
+        <div style="text-align:center;background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px;font-size:12px;"><div style="font-size:20px;margin-bottom:6px">👥</div>Friends ${d.friends}</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="getAIItinerary()">🤖 Generate AI Itinerary</button>
+        <button class="btn-outline" onclick="switchTab('packing',document.querySelectorAll('.tab')[2])">🎒 Packing List</button>
+      </div>`;
+  }
+  if(tab==='weather'){
+    document.getElementById('tabWeather').innerHTML = `
+      <div style="background:linear-gradient(135deg,var(--primary),var(--accent-purple));border-radius:var(--radius-lg);padding:32px;color:white;margin-bottom:28px;display:flex;align-items:center;gap:24px;box-shadow:var(--shadow-glow)">
+        <div style="font-size:54px">${d.weather.split(' ')[0]}</div>
+        <div><div style="font-size:38px;font-weight:800;font-family:var(--font-display);">${d.temp}</div><div style="opacity:0.85">${d.weatherDetail}</div></div>
+        <div style="margin-left:auto;text-align:right"><div style="font-size:12px;opacity:0.7;margin-bottom:4px;text-transform:uppercase;font-weight:700">Best Season</div><div style="font-weight:700">${d.seasonal}</div></div>
+      </div>
+      <div class="modal-section-title">📅 Monthly Forecast (Typical)</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px">
+        ${['Oct','Nov','Dec','Jan','Feb','Mar'].map((m,i)=>{
+          const temps = [22,18,12,10,13,18];
+          const icons = ['⛅','🌤️','❄️','❄️','🌤️','☀️'];
+          return `<div style="text-align:center;background:rgba(255,255,255,0.02);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px 8px">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;font-weight:600">${m}</div>
+            <div style="font-size:20px;margin-bottom:6px">${icons[i]}</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text-primary)">${temps[i]}°C</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="modal-ai-box">
+        <div class="modal-ai-label">🤖 AI Weather Advice</div>
+        <div class="modal-ai-text">Currently the best time to visit ${d.name} is <strong>${d.seasonal}</strong>. ${d.packingNote}</div>
+      </div>`;
+  }
+  if(tab==='packing'){
+    const packs = {
+      essentials:['ID Proof & Copies','Mobile & Charger','Power Bank (20,000 mAh)','Travel Insurance','Cash & Cards','Water Bottle'],
+      clothing:getClothing(d),
+      health:['Personal Medicines','First Aid Kit','Hand Sanitizer','Insect Repellent','ORS Sachets'],
+      activity:getActivity(d),
+    };
+    document.getElementById('tabPacking').innerHTML = `
+      <div class="modal-ai-box" style="margin-bottom:28px">
+        <div class="modal-ai-label">🤖 AI Packing Note</div>
+        <div class="modal-ai-text">${d.packingNote}</div>
+      </div>
+      ${Object.entries({Essentials:'🎒',Clothing:'👕','Health & Safety':'💊','Activity Gear':'🏃'}).map(([cat,icon],i)=>{
+        const items = Object.values(packs)[i];
+        return `<div style="margin-bottom:24px">
+          <div class="modal-section-title">${icon} ${cat}</div>
+          <div class="checklist-grid">${items.map(item=>`<div class="checklist-item"><div class="check-icon">✓</div>${item}</div>`).join('')}</div>
+        </div>`;
+      }).join('')}
+      <button class="btn-primary" style="margin-top:8px" onclick="alert('Packing list checklist downloaded (Simulated)')">📥 Download Checklist</button>`;
+  }
+  if(tab==='itinerary'){
+    document.getElementById('tabItinerary').innerHTML = `
+      <div id="itineraryContent">
+        <div class="modal-section-title">Choose Duration</div>
+        <div style="display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap">
+          <button class="cat-pill active" onclick="loadItinerary(2,'${d.name}',this)">2 Days</button>
+          <button class="cat-pill" onclick="loadItinerary(3,'${d.name}',this)">3 Days</button>
+          <button class="cat-pill" onclick="loadItinerary(5,'${d.name}',this)">5 Days</button>
+          <button class="cat-pill" onclick="loadItinerary(7,'${d.name}',this)">7 Days</button>
+        </div>
+        <div id="itineraryBody"><div style="color:var(--text-muted);text-align:center;padding:32px">Select a duration to generate an AI-powered itinerary</div></div>
+      </div>`;
+  }
+}
+
+function getClothing(d){
+  const temp = parseInt(d.temp);
+  if(temp<15) return ['Thermal Inners','Heavy Jacket / Down Jacket','Warm Socks (3–4 pairs)','Gloves & Beanie','Trekking Shoes','Waterproof Jacket'];
+  if(temp<22) return ['Light Jacket','Full Sleeve Shirts','Comfortable Jeans','Walking Shoes','Light Sweater','Rain Jacket'];
+  return ['Light Cotton T-Shirts','Shorts / Breezy Pants','Sandals & Comfortable Footwear','Swimwear','Sunhat','Light Cardigan'];
+}
+
+function getActivity(d){
+  const base = ['Camera & Spare Batteries','Personal Snacks'];
+  if(d.types.includes('Adventure')||d.types.includes('Hill Station')) return [...base,'Trekking Pole','Rain Cover for Bag','Headlamp','Sunscreen SPF 50+'];
+  if(d.types.includes('Beach')) return [...base,'Snorkel Set','Waterproof Phone Case','Beach Towel','Reef-Safe Sunscreen'];
+  if(d.types.includes('Wildlife')) return [...base,'Binoculars','Khaki Clothing','Field Guide','Zoom Camera Lens'];
+  return [...base,'Notebook / Journal','Maps & Guidebook','Comfortable Day Bag','Compact Umbrella'];
+}
+
+function getAIItinerary(){
+  switchTab('itinerary',document.querySelectorAll('.tab')[3]);
+  setTimeout(()=>loadItinerary(3,currentDest?.name,''),100);
+}
+
+function loadItinerary(days,place,btn){
+  if(btn){
+    document.querySelectorAll('#itineraryContent .cat-pill').forEach(p=>p.classList.remove('active'));
+    if(btn.classList) btn.classList.add('active');
+  }
+  const body = document.getElementById('itineraryBody');
+  body.innerHTML = `<div style="text-align:center;padding:32px"><div class="spinner" style="margin:0 auto 12px"></div><div style="color:var(--text-secondary)">Generating custom ${days}-day itinerary for ${place}...</div></div>`;
+  
+  const itineraries = {
+    2: [{title:"Arrival & Local Exploration",items:["Morning: Arrive, check-in, freshen up","Afternoon: Local market walk & lunch","Evening: Main attraction / Scenic stroll","Night: Dinner at traditional restaurant"]},{title:"Main Highlights & Departure",items:["Early morning: Sunrise viewpoint","Morning: Key attraction 1","Afternoon: Key attraction 2","Evening: Souvenir shopping & departure"]}],
+    3: [{title:"Arrival & Orientation",items:["Arrive, settle in hotel","Old town walk & local lunch","Evening light & sound show / local performance","Dinner at heritage restaurant"]},{title:"Deep Exploration",items:["Sunrise at top viewpoint","Main cultural/adventure activity","Afternoon: secondary attraction","Evening: café/lakeside leisure"]},{title:"Nature & Departure",items:["Early morning: nature walk / boating","Visit hidden gem nearby","Light lunch, packing","Departure afternoon"]}],
+    5: [{title:"Arrival",items:["Travel, check-in and relax","Evening local area walk"]},{title:"Exploration Day 1",items:["Main attraction","Historical/cultural site","Local market walk"]},{title:"Adventure / Outdoors Day",items:["Outdoor activity / sightseeing","Scenic viewpoint","Nature walk"]},{title:"Off-Beat Discovery",items:["Hidden gem village","Local craft workshop","Cooking class / food trail"]},{title:"Leisure & Departure",items:["Sunrise photography","Souvenir shopping","Departure"]}],
+  };
+  
+  const plan = itineraries[days] || itineraries[3];
+  
+  setTimeout(()=>{
+    body.innerHTML = `
+      <div class="modal-ai-box" style="margin-bottom:24px">
+        <div class="modal-ai-label">🤖 AI Generated ${days}-Day Itinerary for ${place}</div>
+        <div class="modal-ai-text">Personalized based on popular activities, optimal timings, and traveler feedback.</div>
+      </div>
+      ${plan.map((day,i)=>`
+        <div style="margin-bottom:24px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:30px;height:30px;background:var(--primary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;box-shadow:var(--shadow-glow)">${i+1}</div>
+            <div style="font-weight:700;color:var(--text-primary);font-size:16px;">${day.title}</div>
+          </div>
+          <div style="padding-left:42px">${day.items.map(item=>`<div style="display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text-secondary);margin-bottom:10px"><span style="color:var(--primary);flex-shrink:0">→</span>${item}</div>`).join('')}</div>
+        </div>
+      `).join('')}`;
+  },1400);
+}
+
+// ===== COMPARE PAGE =====
+function renderComparePage(){
+  const sel = document.getElementById('compareSelectors');
+  if(!sel) return;
+  const sortedDestinations = [...destinations].sort((a, b) => a.name.localeCompare(b.name));
+  sel.innerHTML = sortedDestinations.map(d=>`
+    <label class="compare-checkbox-label">
+      <input type="checkbox" onchange="updateCompare()" value="${d.id}">
+      ${d.name}
+    </label>`).join('');
+}
+
+function updateCompare(){
+  const checked = [...document.querySelectorAll('#compareSelectors input:checked')].map(i=>parseInt(i.value));
+  const res = document.getElementById('compareResult');
+  if(checked.length<2){res.innerHTML=`<div style="text-align:center;color:var(--text-muted);padding:40px">Select at least 2 destinations to compare</div>`;return;}
+  const dests = destinations.filter(d=>checked.includes(d.id));
+  const rows = [['Temperature','temp'],['Weather','weather'],['Budget','budget'],['Crowd','crowd'],['Best Time','seasonal'],['Duration','duration']];
+  res.innerHTML = `
+    <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          ${dests.map(d=>`<th>${d.name}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([label,key],i)=>`
+          <tr>
+            <td>${label}</td>
+            ${dests.map(d=>`<td>${d[key]}</td>`).join('')}
+          </tr>`).join('')}
+        <tr>
+          <td>Rating</td>
+          ${dests.map(d=>`<td style="font-weight:800;color:var(--primary)">★ ${d.score}</td>`).join('')}
+        </tr>
+      </tbody>
+    </table></div>`;
+}
+
+// ===== WEEKEND PAGE =====
+function renderWeekendGrid(maxKm){
+  const grid = document.getElementById('weekendGrid');
+  if(!grid) return;
+  const filtered = destinations.filter(d=>d.distance<=maxKm).sort((a,b)=>a.distance-b.distance);
+  if(filtered.length===0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:60px">No destinations within ${maxKm} km found. <a href="#" onclick="filterWeekend(1000,null)" style="color:var(--primary)">Try 1000 km</a></div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  filtered.forEach(d=>{
+    const card = createCard(d);
+    const tag = card.querySelector('.dest-budget');
+    if(tag) tag.textContent = `🚗 ~${d.distance} km`;
+    grid.appendChild(card);
+  });
+}
+
+function filterWeekend(km,btn){
+  if(btn){document.querySelectorAll('#page-weekend .cat-pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');}
+  renderWeekendGrid(km);
+}
+
+// ===== NAVIGATION =====
+function showPage(page){
+  ['discover','plan','results','compare','weekend'].forEach(p=>{
+    const el = document.getElementById('page-'+p);
+    if(el) el.style.display = p===page?'':'none';
+  });
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.classList.toggle('active', l.textContent.toLowerCase().includes(page==='discover'?'discover':page==='plan'||page==='results'?'plan':page));
+  });
+  if(page==='compare') renderComparePage();
+  if(page==='weekend') renderWeekendGrid(500);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== INIT =====
+renderDestinations(destinations);
+</script>
+</body>
+</html>
